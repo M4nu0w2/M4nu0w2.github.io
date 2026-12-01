@@ -50,7 +50,11 @@ Non sono decisioni prese.
 5. **Cosa cambia**: landing, manifest, titoli, email di sistema, informativa,
    prompt di Gemini, nome del repository, icona e identità visiva.
 
-## Acceptance criteria del ticket
+## PO answers - 2026-12-01
+
+- Un solo nome di prodotto per nutrizionisti e pazienti, con piani distinti.
+
+## Acceptance criteria
 
 - Nome scelto con l'elenco delle verifiche di disponibilità fatte e il loro esito.
 - Elenco dei punti del prodotto e dei documenti da rinominare.

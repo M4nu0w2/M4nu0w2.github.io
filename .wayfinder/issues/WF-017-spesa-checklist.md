@@ -41,6 +41,17 @@ Non implementare prima che le risposte del PO siano annotate qui.
 - Nessuna nuova chiamata di rete; la condivisione resta quella già presente,
   avviata dall'utente.
 
+## PO answers - 2026-12-01
+
+- Versione gratuita: una sola lista per piano; non si può crearne un'altra.
+  Per riutilizzarla si azzerano le spunte.
+- In una futura versione a pagamento: liste illimitate per piano.
+- Una spunta riguarda l'intera voce, comprese le alternative.
+- La lista rimane invariata se il piano cambia, finché l'utente sceglie di
+  aggiornarla. L'utente può anche cambiare i giorni inclusi nella stessa lista.
+- Aggiornando il piano o i giorni della lista si conservano le spunte delle
+  voci rimaste uguali; le nuove voci partono senza spunta.
+
 ## Acceptance criteria
 
 - Dalla finestra di esportazione si apre la checklist per i giorni scelti.

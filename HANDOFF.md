@@ -1,5 +1,24 @@
 # HANDOFF — NutriPro
 
+## Sessione decisioni spesa e nome - 2026-12-01
+
+- WF-017: decisioni del PO registrate nel ticket, che resta aperto per
+  implementazione. Gratis una lista per piano, riutilizzabile azzerando le
+  spunte; future liste illimitate a pagamento. Una spunta copre la voce con le
+  alternative. Aggiornamento del piano o dei giorni su richiesta, conservando
+  le spunte delle voci rimaste uguali.
+- WF-018: decisioni registrate nel ticket, aperto per implementazione.
+  Classificazione locale; reparti Frutta e verdura, Carne e pesce, Latticini e
+  uova, Dispensa, Alternative, Altro. Alternative di reparti diversi insieme
+  nel reparto Alternative.
+- WF-031: deciso un solo nome per nutrizionisti e pazienti, con piani distinti.
+  Resta da scegliere il nome. Domanda pendente: partire da Nutrà, cercare un
+  nome nuovo oppure rimandare e passare al modello di ricavo.
+- Il PO preferisce procedere rapidamente con le decisioni. Preferenza attiva
+  `/caveman ultra`, risposte concise in italiano.
+- `.impeccable/` è non tracciata e non va toccata. Push di codice su `dev`
+  può avviare il deploy; questo aggiornamento è solo documentazione.
+
 ## Sessione decisioni del PO, giorno - 2026-11-27
 
 Stato più recente: prevale su tutte le sezioni sotto, compresa quella della

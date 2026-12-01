@@ -37,6 +37,16 @@ Non implementare prima che le risposte del PO siano annotate qui.
 - `buildShoppingList` in [dietEngine.mjs](../../src/lib/dietEngine.mjs) ha test
   esistenti: devono restare verdi.
 
+## PO answers - 2026-12-01
+
+- Classificazione locale tramite mappa di parole chiave; alimenti non
+  riconosciuti nel reparto Altro.
+- Reparti in ordine: Frutta e verdura, Carne e pesce, Latticini e uova,
+  Dispensa, Alternative, Altro.
+- Le voci con alternative appartenenti a reparti diversi vanno in un reparto
+  dedicato «Alternative»; alternative dello stesso reparto restano insieme
+  nel loro reparto.
+
 ## Acceptance criteria
 
 - Lista in app ed export testuale divisi per reparto, nello stesso ordine.
