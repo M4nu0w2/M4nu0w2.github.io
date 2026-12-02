@@ -5,7 +5,7 @@ parent: WF-MAP-001
 labels: [wayfinder:grilling]
 status: open
 assignee: null
-assignment: claudio
+assignment: null
 assignment_mode: flexible
 blocked_by: []
 ---
@@ -17,6 +17,10 @@ blocked_by: []
 2026-11-15 — il PO (Manu) ha chiesto di assegnare a Claudio tutte le
 decisioni aperte (ticket `grilling`) del tracker, da sbrigare quando ha
 tempo. Modalità `flexible`: chiunque può comunque lavorarci.
+
+2026-12-02 — il PO assegna la scelta a sé e a Manu insieme. Il campo
+`assignment` resta `null` perché il tracker supporta un solo nome; questa nota
+registra la responsabilità condivisa.
 
 ## Question
 
@@ -53,6 +57,8 @@ Non sono decisioni prese.
 ## PO answers - 2026-12-01
 
 - Un solo nome di prodotto per nutrizionisti e pazienti, con piani distinti.
+- Il nome deve essere semplice e facile da scrivere anche come indirizzo web.
+  La scelta non è rilevante al momento e resta aperta.
 
 ## Acceptance criteria
 

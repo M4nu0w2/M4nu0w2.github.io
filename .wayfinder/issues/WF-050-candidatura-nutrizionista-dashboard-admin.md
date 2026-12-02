@@ -31,6 +31,38 @@ e poi gestirne e monitorarne l'utenza. Non va fatto ora.
   il primo nutrizionista si abilita a mano con una POST.
 - Nessun elenco utenze né indicatori per l'amministratore.
 
+## Scope update - 2026-12-02
+
+Il PO richiede un backoffice avanzato per gestire tutti i tipi di utente,
+con censimento, registrazione manuale dei pagamenti e possibilità di forzare
+il reset della password. Definire le ulteriori funzioni tipiche di una gestione
+utenze enterprise prima dell'implementazione, prevista in seguito con ponytail.
+Le modalità concrete e i permessi restano da decidere.
+
+## PO answers - 2026-12-02
+
+- Accesso al backoffice riservato agli amministratori autorizzati dal progetto.
+- L'admin può richiedere il reset della password al successivo accesso.
+- L'admin vede account e stato dei pazienti, non i contenuti dei piani alimentari.
+- Il PO autorizza a prendere le successive decisioni secondo le raccomandazioni
+  dell'assistente per accelerare, segnalando le scelte che richiedono il PO.
+
+## Decisioni delegate - 2026-12-02
+
+- Il backoffice permette ricerca e filtri per ruolo e stato, vista dei dettagli
+  amministrativi, sospensione e riattivazione degli account.
+- Le operazioni amministrative e la registrazione manuale dei pagamenti hanno
+  uno storico con autore e data. I pagamenti registrano importo, valuta, data,
+  metodo e riferimento; la registrazione non effettua un addebito.
+- Le candidature già presenti nella waitlist restano in un elenco separato;
+  eventuale migrazione richiede una scelta esplicita successiva.
+- Il reset password riguarda gli account con password; per accessi tramite
+  provider esterno il recupero resta gestito dal provider.
+- Candidature con stati in attesa, approvata e rifiutata; l'approvazione
+  concede il ruolo nutrizionista. La sospensione riguarda l'account approvato.
+- Il backoffice mostra conteggi di utenti e candidature, stato degli account,
+  ultimo accesso e numero di pazienti per nutrizionista, senza dati dei piani.
+
 ## Decisioni aperte per il PO
 
 Non sono decisioni prese.
@@ -54,6 +86,6 @@ Non sono decisioni prese.
 
 - Da definire dopo le risposte del PO.
 
-## Out of scope
+## Coordinamento
 
-- Pagamenti e piani a pagamento ([WF-032](WF-032-modello-di-ricavo.md)).
+- Modello di ricavo e piani a pagamento: [WF-032](WF-032-modello-di-ricavo.md).

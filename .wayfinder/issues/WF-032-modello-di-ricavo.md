@@ -38,6 +38,18 @@ hoc**. I dettagli sono da decidere.
 - Il costo per noi cresce con l'uso dell'assistente Gemini, con i dati sul server
   e con il supporto.
 
+## PO answers - 2026-12-02
+
+- Il nutrizionista paga un piano dedicato. Il cliente collegato non paga per
+  l'uso base, ma può pagare per le funzioni premium.
+- Il backoffice deve consentire la registrazione manuale dei pagamenti; il
+  perimetro di gestione utenze è raccolto in WF-050.
+
+## Decisioni delegate - 2026-12-02
+
+- Piano nutrizionista: prezzo fisso mensile con limite di pazienti. Prezzo e
+  limite restano da definire sulla base di costi e feedback.
+
 ## Decisioni aperte per il PO
 
 Non sono decisioni prese.
