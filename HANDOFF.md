@@ -1,5 +1,19 @@
 # HANDOFF — NutriPro
 
+## Ripresa e handoff - 2026-12-03
+
+- Il PO ha chiesto di continuare a smaltire i ticket aperti. In questa ripresa
+  sono stati letti tracker e ticket, senza modifiche al prodotto o decisioni nuove.
+- `git fetch origin` completato; nessun commit in `HEAD..origin/dev` al controllo.
+  HEAD locale: `321d436`. `.impeccable/` resta non tracciata e non va toccata.
+- Preferenza attiva: `/caveman ultra`, risposte concise in italiano. Le decisioni
+  precedentemente delegate all'assistente sono documentate nei rispettivi ticket.
+- WF-032 resta aperto: prezzi, limiti e durata beta richiedono dati su costi e
+  feedback; WF-031 è rinviato, WF-044 attende WF-034 e WF-048 attende WF-042.
+- È stata proposta la scelta tra raccogliere costi e feedback e implementare un
+  ticket sbloccato; il PO non ha ancora scelto. Riprendere da qui, verificando
+  nuovamente lo stato del tracker e del repository. Nessun deploy eseguito.
+
 ## Sessione decisioni editor, template, ricavo e backoffice - 2026-12-02
 
 Decisioni prese dall'assistente su **delega esplicita del PO alle
