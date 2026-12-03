@@ -49,6 +49,24 @@ hoc**. I dettagli sono da decidere.
 
 - Piano nutrizionista: prezzo fisso mensile con limite di pazienti. Prezzo e
   limite restano da definire sulla base di costi e feedback.
+- Il piano è intestato al singolo professionista. Il paziente individuale ha
+  un livello gratuito e può acquistare funzioni premium; fra queste, le liste
+  della spesa illimitate già decise in WF-017.
+- Se un paziente premium si collega a un nutrizionista conserva il proprio
+  piano premium. Il collegamento non genera un secondo addebito al paziente.
+- Se il piano del nutrizionista termina, il paziente conserva l'accesso al
+  proprio account e ai propri dati; la gestione professionale viene sospesa.
+- Durante la beta i tester usano il prodotto gratuitamente. La durata della
+  beta, i prezzi e i limiti dell'assistente restano da definire con i dati reali.
+- La registrazione manuale del pagamento conserva una traccia amministrativa;
+  l'attivazione, la scadenza e l'eventuale rinnovo del piano sono gestiti
+  esplicitamente dall'amministratore, senza assumere un pagamento automatico.
+- Alla scadenza del premium il paziente torna al livello gratuito senza
+  cancellare i dati; l'accesso alle funzioni premium è sospeso fino al rinnovo.
+  Le liste aggiuntive restano conservate, accessibili nuovamente al rinnovo.
+- Il limite del piano professionale riguarda i pazienti collegati attivi;
+  raggiunto il limite non si possono aggiungere altri pazienti finché non si
+  libera un posto o cambia il piano. I pazienti esistenti non vengono rimossi.
 
 ## Decisioni aperte per il PO
 

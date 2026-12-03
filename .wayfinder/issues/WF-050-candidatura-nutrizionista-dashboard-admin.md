@@ -62,29 +62,33 @@ Le modalità concrete e i permessi restano da decidere.
   concede il ruolo nutrizionista. La sospensione riguarda l'account approvato.
 - Il backoffice mostra conteggi di utenti e candidature, stato degli account,
   ultimo accesso e numero di pazienti per nutrizionista, senza dati dei piani.
-
-## Decisioni aperte per il PO
-
-Non sono decisioni prese.
-
-1. **Ciclo della candidatura**: stati (in attesa, approvata, rifiutata,
-   sospesa) e se approvare crea da sola il ruolo `nutritionist` e manda un
-   invito per email.
-2. **Chi è amministratore**: chi, come si definisce (oggi `ALLOWED_EMAILS`),
-   accesso separato dall'app del nutrizionista.
-3. **Gestione utenza**: cosa vede l'admin (nutrizionisti, numero di pazienti,
-   ultimo accesso, compliance aggregata) e cosa può fare (sospendere, riattivare,
-   cancellare un account e i suoi dati, WF-030).
-4. **Monitoraggio**: quali indicatori, in relazione a
-   [WF-048](WF-048-agenda-indicatori-business.md).
-5. **Dati dei pazienti**: se l'admin vede i pazienti di un nutrizionista oppure
-   solo conteggi (WF-030: i dati sono visibili a paziente e suo nutrizionista).
-6. **Migrazione delle iscrizioni**: le righe già in `waitlist` diventano
-   candidature o restano un elenco a parte.
+- Il backoffice ha un'area dedicata e accessibile solo agli amministratori
+  esplicitamente autorizzati; una lista di autorizzazione vuota non concede
+  privilegi amministrativi. Ogni operazione verifica il ruolo sul server.
+- L'approvazione abilita il nutrizionista e comunica l'esito via email; un
+  errore di invio non annulla l'approvazione e deve consentire un nuovo invio.
+- Gli amministratori possono cercare i pazienti e vedere la loro relazione con
+  il professionista e lo stato dell'account, senza leggere piani o tracking.
+- La cancellazione su richiesta e l'esportazione seguono WF-030 e WF-034;
+  sospendere un account non cancella i suoi dati.
+- Indicatori iniziali: conteggi per ruolo e stato, candidature per stato,
+  accessi recenti e pazienti collegati. Gli indicatori professionali di
+  WF-048 restano separati e dipendono dai dati disponibili.
 
 ## Acceptance criteria
 
-- Da definire dopo le risposte del PO.
+- Area amministrativa e API accessibili solo ad amministratori autorizzati,
+  con controlli server anche su accesso diretto e lista vuota.
+- Candidature approvabili o rifiutabili, ruolo assegnato all'approvazione e
+  comunicazione ritentabile; waitlist esistente separata.
+- Censimento, ricerca, filtri, dettagli, sospensione e riattivazione per tutti
+  i tipi di utente, nel rispetto delle limitazioni di accesso ai dati.
+- Registrazione manuale dei pagamenti e storico delle operazioni con autore e
+  data; nessun addebito automatico implicito.
+- Reset password per credenziali locali, recupero presso il provider esterno
+  per accessi federati; gestione cancellazione ed export coordinata con WF-034.
+- Indicatori iniziali come sopra; verificare permessi, isolamento dei dati,
+  ritentativi e compatibilità delle utenze esistenti con test appropriati.
 
 ## Coordinamento
 

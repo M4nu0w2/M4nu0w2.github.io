@@ -48,7 +48,16 @@ Non sono decisioni prese.
    decide cosa si può conservare e per quanto tempo; gli indicatori storici
    non possono eccedere quel perimetro.
 
-## Acceptance criteria del ticket
+## Decisioni delegate - 2026-12-03
+
+- Prima versione limitata a conteggio pazienti collegati, ultimo accesso e
+  compliance disponibile per il singolo nutrizionista sui propri pazienti.
+- Nessuna stima di fatturato, appuntamenti o tempo di creazione senza dati
+  affidabili; eventuali agenda e fatturazione richiedono ticket propri.
+- Indicatori storici e retention restano da definire dopo WF-042 e nel
+  perimetro di conservazione di WF-030. Il ticket rimane bloccato.
+
+## Acceptance criteria
 
 - Risposte annotate alle quattro domande sopra.
 - Elenco chiuso degli indicatori da costruire in una prima versione.

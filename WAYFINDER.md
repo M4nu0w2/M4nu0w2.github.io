@@ -83,6 +83,10 @@ come checklist e per reparto, app installabile.
 
 ## Decisions so far
 
+- [Template di dieta](.wayfinder/issues/WF-047-template-dieta-riutilizzabili.md): modelli generici, assegnati come copie indipendenti; implementazione in WF-053.
+
+- [Editor del piano](.wayfinder/issues/WF-045-editor-piano-app.md): modifica diretta con nuova versione e storico conservato; implementazione in WF-052.
+
 - [Tracking per data reale](.wayfinder/issues/WF-014-date-tracking.md): spunte, acqua e olio separati per data italiana, in locale e sul server.
 
 - [Tipi di pasto](.wayfinder/issues/WF-023-tipi-di-pasto-enum.md): quattro tipi (Colazione, Spuntino, Pranzo, Cena), nessun «altro»; nomi sconosciuti scartati con avviso; più spuntini restano separati, con nome calcolato dalla posizione (mattutino, pomeridiano, serale, numerati se più di uno); «arco della giornata» è un blocco di indicazioni, non un pasto; id salvati invariati; nome del PDF per Colazione, Pranzo, Cena; ordine del PDF; elenco unico anche per Gemini. Implementazione: WF-051.

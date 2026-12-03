@@ -19,6 +19,11 @@ Reimportazione distruttiva del PDF nel piano attivo, protetta da due conferme.
 Sovrascrive contenuto e tracking di quel piano; non archivia la versione sostituita.
 _Avoid_: Caricamento di un nuovo piano, che conserva invece il precedente.
 
+**Modifica del piano**:
+Intervento diretto del nutrizionista sui pasti o sugli alimenti di un piano,
+che produce una nuova versione conservando la precedente e il suo tracking.
+_Avoid_: Sostituzione del piano tramite PDF.
+
 **Account Google**:
 Identità verificata da Google per accedere a Nutrà, riconosciuta tramite
 l'identificativo stabile `sub`. L'email è un attributo, non la chiave dei piani.

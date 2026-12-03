@@ -54,6 +54,9 @@ La landing è già pubblica e raccoglie nome ed email di professionisti, con
    consumatori (a cui possono applicarsi norme europee: da verificare).
 9. Condizioni d'uso, rimborsi e disdette per i due piani.
 10. Formazione e procedura in caso di violazione dei dati.
+11. Messaggistica diretta nutrizionista-paziente: ruoli, base giuridica,
+    conservazione e cancellazione, anche alla cessazione del rapporto, e
+    contenuto consentito nelle eventuali notifiche esterne (WF-044).
 
 ## Checklist (HITL)
 

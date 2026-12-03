@@ -53,7 +53,16 @@ Non sono decisioni prese.
 6. **Chi può scrivere per primo**: solo il nutrizionista, solo su richiesta
    del paziente, o entrambi senza restrizioni?
 
-## Acceptance criteria del ticket
+## Decisioni delegate - 2026-12-03
+
+- Entrambe le persone possono iniziare una conversazione testuale in app,
+  separata dalla chat con Gemini. Non è previsto un tempo di risposta garantito.
+- Le notifiche in app segnalano messaggi non letti; notifiche esterne, durata
+  di conservazione, cancellazione e ruoli restano da definire dopo WF-034.
+- Il canale resta bloccato dal parere legale. Le scelte sono state prese
+  dall'assistente su delega del PO, non costituiscono parere legale.
+
+## Acceptance criteria
 
 - Risposte annotate alle sei domande sopra.
 - Perimetro di WF-034 confermato sufficiente a coprire questo canale, o nuova

@@ -3,7 +3,7 @@ id: WF-047
 title: Template di dieta riutilizzabili
 parent: WF-MAP-001
 labels: [wayfinder:grilling]
-status: open
+status: closed
 assignee: null
 assignment: claudio
 assignment_mode: flexible
@@ -42,7 +42,15 @@ Non sono decisioni prese.
    paziente reale (es. "piano di Mario adattato"), o deve restare sempre
    generico?
 
-## Acceptance criteria del ticket
+## Resolution comment - 2026-12-03
+
+Decisioni delegate dal PO alle raccomandazioni: un template è un piano generico
+senza paziente, distinguibile dai piani assegnati. L'assegnazione crea una
+copia indipendente, personalizzabile senza propagare modifiche dal template.
+Il template non deve contenere dati identificativi di pazienti. Implementazione
+in WF-053, dopo l'editor WF-052.
+
+## Acceptance criteria
 
 - Risposte annotate alle quattro domande sopra.
 
