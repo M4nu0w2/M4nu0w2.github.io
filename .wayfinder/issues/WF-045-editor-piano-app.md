@@ -51,7 +51,18 @@ Non sono decisioni prese.
    un'interfaccia diversa? Il glossario andrebbe esteso con una nuova voce se
    la risposta è "distinta".
 
-## Acceptance criteria del ticket
+## Decisioni delegate - 2026-12-02
+
+- Prima versione: il nutrizionista può modificare alimenti, quantità,
+  alternative e pasti. Le conversioni sono ricalcolate con le regole esistenti.
+- La modifica diretta è distinta dalla sostituzione tramite PDF e produce una
+  nuova versione del piano, conservando lo storico precedente.
+- Il paziente vede la versione pubblicata al successivo accesso. Le spunte
+  restano associate alla versione precedente; la nuova parte senza spunte.
+- Queste scelte seguono la delega del PO alle raccomandazioni; terminologia e
+  dettagli di implementazione restano da definire prima di chiudere il ticket.
+
+## Acceptance criteria
 
 - Risposte annotate alle cinque domande sopra.
 - Decisione esplicita su quale termine del glossario usare o aggiungere.
