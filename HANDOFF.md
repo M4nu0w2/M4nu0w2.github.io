@@ -1,5 +1,82 @@
 # HANDOFF — NutriPro
 
+## Sessione decisioni editor, template, ricavo e backoffice - 2026-12-02
+
+Decisioni prese dall'assistente su **delega esplicita del PO alle
+raccomandazioni** (non risposte letterali): i ticket lo dichiarano nella sezione
+di risoluzione. Committate e pushate su `dev` il 2026-12-03, commit `1396e3a`,
+`[skip ci]`: solo documentazione, nessun deploy.
+
+- **WF-045 chiuso** (editor del piano): il nutrizionista modifica alimenti,
+  quantità, alternative e pasti; le conversioni sono ricalcolate con le regole
+  esistenti. Ogni modifica produce una nuova versione del piano e conserva lo
+  storico precedente. Il paziente vede la versione pubblicata al successivo
+  accesso; le spunte restano associate alla versione precedente, la nuova parte
+  parte senza spunte. Implementazione in **WF-052**.
+- **WF-047 chiuso** (template di dieta): un template è un piano generico senza
+  paziente, distinguibile dai piani assegnati e senza dati identificativi di
+  pazienti. L'assegnazione crea una copia indipendente, personalizzabile senza
+  propagare modifiche dal template. Implementazione in **WF-053**, dopo WF-052.
+- **WF-032 esteso** (resta `open`): piano intestato al singolo professionista;
+  il paziente individuale ha un livello gratuito e può acquistare premium (fra
+  cui le liste della spesa illimitate di WF-017) e conserva il premium anche
+  collegandosi a un nutrizionista, senza secondo addebito. Se il piano del
+  nutrizionista termina, il paziente tiene account e dati e la gestione
+  professionale viene sospesa. Durante la beta i tester usano il prodotto
+  gratuitamente. Il pagamento è registrato manualmente e attivazione, scadenza e
+  rinnovo sono gestiti esplicitamente dall'amministratore, senza assumere
+  addebiti automatici; alla scadenza il paziente torna al livello gratuito senza
+  perdere dati e riottiene le liste al rinnovo. Il limite del piano
+  professionale conta i pazienti collegati attivi. **Prezzi, limiti e durata
+  della beta restano aperti.**
+- **WF-050 esteso** (resta `open`, implementation): area amministrativa dedicata,
+  accessibile solo agli amministratori autorizzati (lista vuota = nessun
+  privilegio, controlli di ruolo sul server). Approvazione della candidatura con
+  email il cui errore di invio non annulla l'approvazione e resta ritentabile.
+  Gli admin cercano i pazienti e vedono la relazione col professionista e lo
+  stato dell'account, **senza** leggere piani o tracking. Sospendere non
+  cancella dati; cancellazione ed export seguono WF-030 e WF-034. Indicatori
+  iniziali: conteggi per ruolo e stato, candidature per stato, accessi recenti,
+  pazienti collegati.
+- **WF-044** (messages nutrizionista-paziente, resta bloccata da WF-034):
+  entrambe le persone possono iniziare una conversazione testuale in app,
+  separata dalla chat Gemini, senza tempo di risposta garantito; notifiche in
+  app per i non letti. Notifiche esterne, conservazione, cancellazione e ruoli
+  dopo il parere legale.
+- **WF-048** (agenda e indicatori, resta bloccata da WF-042): prima versione
+  limitata a pazienti collegati, ultimo accesso e compliance del singolo
+  nutrizionista sui propri pazienti; nessuna stima di fatturato, appuntamenti o
+  tempo di creazione; agenda e fatturazione richiedono ticket propri.
+- **WF-034** (task legale): punto 11 aggiunto alla checklist — messaggistica
+  diretta (ruoli, base giuridica, conservazione e cancellazione anche alla
+  cessazione del rapporto, contenuto delle notifiche esterne) per coprire WF-044.
+- **Nuovi ticket:** WF-052 «Implementare editor del piano per il nutrizionista»
+  (implementation, libero) e WF-053 «Implementare template di dieta
+  riutilizzabili» (implementation, bloccato da WF-052). Entrambi in
+  `.wayfinder/issues/` e tracciati nel repo.
+- **`CONTEXT.md`**: nuova voce **«Modifica del piano»** — intervento diretto del
+  nutrizionista sui pasti o sugli alimenti che produce una nuova versione
+  conservando la precedente e il suo tracking; da non confondere con la
+  sostituzione del piano tramite PDF. `WAYFINDER.md` aggiornato in «Decisions so
+  far» con WF-045 e WF-047.
+
+### Frontiera dopo questa sessione
+
+Sbloccati e liberi: WF-052, WF-051, WF-042, WF-019, WF-017, WF-018, WF-015,
+WF-012, WF-022, WF-050, WF-010, più le decisioni WF-031/WF-032 e i task
+WF-033/WF-034/WF-041. Bloccati: WF-013 e WF-021 (da WF-010), WF-016 (da
+WF-015), WF-043 (da WF-042 e WF-015), WF-044 (da WF-034), WF-048 (da WF-042),
+WF-053 (da WF-052). WF-046 resta `research`, mai lanciato.
+
+### Next Steps
+
+1. Il PO sceglie: implementare WF-052 (che sblocca WF-053), WF-051 o WF-042,
+   oppure proseguire con le decisioni (WF-031 nome, WF-032 prezzi e limiti,
+   WF-050 candidatura e backoffice).
+2. Le scelte delegate non sono un parere legale: WF-044 e la messaggistica
+   restano subordinate a WF-034.
+3. `git fetch` e controllo di `HEAD..origin/dev` prima di lavorare un ticket.
+
 ## Sessione decisioni spesa e nome - 2026-12-01
 
 - WF-017: decisioni del PO registrate nel ticket, che resta aperto per
