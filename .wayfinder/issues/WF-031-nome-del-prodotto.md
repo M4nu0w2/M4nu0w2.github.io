@@ -69,3 +69,7 @@ Non sono decisioni prese.
 
 - Disegno del logo (ticket a parte, dopo il nome).
 - La rimozione del riferimento al gestionale d'origine ([Rimuovere il riferimento al gestionale d'origine da prodotto, codice e documenti](WF-029-rimuovere-riferimento-gestionale.md)).
+
+## PO update - 2026-12-04
+
+Il PO rinvia nuovamente la scelta del nome; il ticket resta aperto.

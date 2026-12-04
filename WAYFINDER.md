@@ -83,6 +83,8 @@ come checklist e per reparto, app installabile.
 
 ## Decisions so far
 
+- [Modello di ricavo](.wayfinder/issues/WF-032-modello-di-ricavo.md): piani mensili e annuali configurabili, tagli professionali e beta pubblica gratuita; implementazione in WF-054.
+
 - [Template di dieta](.wayfinder/issues/WF-047-template-dieta-riutilizzabili.md): modelli generici, assegnati come copie indipendenti; implementazione in WF-053.
 
 - [Editor del piano](.wayfinder/issues/WF-045-editor-piano-app.md): modifica diretta con nuova versione e storico conservato; implementazione in WF-052.

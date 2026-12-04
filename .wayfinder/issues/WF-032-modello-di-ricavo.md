@@ -3,7 +3,7 @@ id: WF-032
 title: Definire il modello di ricavo e i due piani a pagamento
 parent: WF-MAP-001
 labels: [wayfinder:grilling]
-status: open
+status: closed
 assignee: null
 assignment: claudio
 assignment_mode: flexible
@@ -102,3 +102,20 @@ Non sono decisioni prese.
 ## Out of scope
 
 - Implementare i pagamenti.
+
+## Resolution comment - 2026-12-04
+
+Decisione del PO: abbonamenti mensili e annuali sia per i pazienti sia per i
+nutrizionisti. I piani professionali hanno tagli parametrizzabili per pazienti
+collegati attivi: Bronzo fino a 50, Argento da 51 a 200, Oro da 201 a 500,
+Platino oltre 500. Prezzi, soglie e parametri dei piani per entrambi i tipi di
+utente devono essere configurabili e collegati ai rispettivi utenti nel database.
+
+La beta ? pubblica e gratuita fino a nuova decisione: prezzi iniziali 0 ?;
+non ? stata fissata una data di fine. I prezzi successivi e gli eventuali limiti
+dell'assistente sono rinviati, non determinati. Le regole precedenti sul
+collegamento, sulla cessazione e sulla gestione manuale restano valide.
+
+Implementazione e modello persistente: [WF-054](WF-054-piani-abbonamenti-parametrizzabili.md).
+Le verifiche commerciali e fiscali e le condizioni dei pagamenti a pagamento
+andranno definite prima dell'attivazione commerciale.
