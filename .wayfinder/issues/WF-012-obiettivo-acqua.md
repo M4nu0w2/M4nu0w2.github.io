@@ -3,7 +3,7 @@ id: WF-012
 title: Rendere configurabile l'obiettivo dell'acqua
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
-status: open
+status: closed
 assignee: null
 assignment: manu
 assignment_mode: flexible
@@ -50,3 +50,49 @@ Non implementare prima che le risposte del PO siano annotate qui.
   compatibilità dello storico.
 - Ogni push su `dev` fa deploy automatico: l'ultimo commit di un push che
   contiene codice non deve avere `[skip ci]`.
+
+## Resolution comment - 2026-12-06
+
+Risposte del PO alle domande sopra, raccolte in sessione: l'obiettivo-dal-piano
+(WF-007) non era mai stato implementato, l'acqua era sempre fissa a 2,4 L/12
+bicchieri indipendentemente dal PDF. Il PO ha scelto di superare la richiesta
+originale (settaggio personale nei settaggi account): l'obiettivo deve venire
+**dal piano** quando il nutrizionista lo indica nel PDF (voce "Acqua" già
+presente nel formato attuale, nel blocco "Arco della giornata"), restando a
+2,4 L di default quando il PDF non la indica. Default configurabile dal
+nutrizionista via dashboard ed eventuali promemoria restano fuori scopo: non
+esiste ancora un editor/dashboard dove il nutrizionista imposterebbe quel
+default (dipende da WF-052/WF-050), e il PO stesso non ha deciso se e come
+collegare le notifiche. Nessun obiettivo personale del paziente.
+
+## Implementation comment - 2026-12-06
+
+- Nuova funzione pura `waterGoalMl(day)` in
+  [tracking.mjs](../../src/lib/tracking.mjs): cerca nel giorno un item il cui
+  nome contiene "acqua" e legge la quantità già normalizzata dal parser
+  (ml o litri); ritorna `null` se assente o non riconosciuta.
+- [App.jsx](../../src/App.jsx): il widget acqua usa
+  `waterGoalMl(plan.data.days[day]) ?? 2400` come obiettivo del giorno; la
+  misura del bicchiere resta fissa a 200 ml (non è stata rese configurabile,
+  fuori scopo). Il numero di bicchieri della griglia, il clamp e il testo dei
+  litri derivano dall'obiettivo invece del valore fisso 12/2,4.
+- Nessuna migrazione: `water[day]` continua a salvare solo il conteggio di
+  bicchieri da 200 ml; cambia solo quanti bicchieri compongono l'obiettivo
+  del giorno, non la loro misura. Storico esistente resta valido.
+- Test: nuovo caso in `tests/settings.test.cjs` per `waterGoalMl` (bicchieri
+  già convertiti, litri, ml, formati non riconosciuti, giorno assente); nuovo
+  test e2e in `tests/plans.e2e.cjs` che cambia a mano l'obiettivo di un piano
+  importato e verifica che la griglia, il badge e il blocco del pulsante "+"
+  seguano il nuovo valore.
+- Verifiche: `npm test` 101/101, `npm run test:browser` 23/23.
+- Non fatto (deferred, serve un ticket a parte quando esisteranno
+  editor/dashboard del nutrizionista): default configurabile per i pazienti
+  senza indicazione nel PDF, notifiche promemoria acqua.
+
+## PO verification - 2026-12-06
+
+Testato a mano dal PO con un piano reale su un solo giorno (lunedì, 8
+bicchieri nel PDF): lunedì mostra 1,6 L, gli altri giorni (senza voce Acqua
+nel PDF) mostrano il fallback 2,4 L. Confermato comportamento voluto: il
+calcolo è **per giorno**, non settimanale/unico — quando un piano avrà la
+voce Acqua su ogni giorno, ciascuno userà il proprio valore.

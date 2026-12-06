@@ -59,4 +59,20 @@ function displayQty(food, units) {
   return { qty: food.rawQty, note: `= ${food.qty}${rule ? ` · ${rule}` : ''}` };
 }
 
-export { itemKey, isOil, isCountedItem, gramsOf, dayOil, stepOil, formatOil, displayQty, OIL_GRAMS_PER_TEASPOON, OIL_STEP_GRAMS };
+// The daily water goal comes from the plan when the nutritionist states one (an "Acqua" item,
+// already normalised to ml or litres by the parser); a missing or unrecognised value is the
+// caller's job to default (WF-012).
+function waterGoalMl(day) {
+  for (const meal of day?.meals || []) {
+    for (const item of meal.items) {
+      if (!/acqua/i.test(item.name || '')) continue;
+      const match = String(item.qty || '').trim().match(/^(\d+(?:[,.]\d+)?)\s*(ml|litr[oi]|l)$/i);
+      if (!match) continue;
+      const value = Number(match[1].replace(',', '.'));
+      return Math.round(match[2].toLowerCase() === 'ml' ? value : value * 1000);
+    }
+  }
+  return null;
+}
+
+export { itemKey, isOil, isCountedItem, gramsOf, dayOil, stepOil, formatOil, displayQty, waterGoalMl, OIL_GRAMS_PER_TEASPOON, OIL_STEP_GRAMS };

@@ -56,6 +56,28 @@ test('React archive retains tracking; readonly history, activation, deactivation
   await page.getByRole('heading', { name: 'Il menu di oggi' }).waitFor(); assert.equal((await archive()).plans.length, 2); assert.deepEqual(errors, []);
 });
 
+test('the water goal follows the plan when the PDF states one, not a fixed 12 glasses (WF-012)', async t => {
+  const { page, archive, errors } = await setup(t);
+  await page.getByRole('tab', { name: 'Lunedì' }).click();
+  await page.locator('#water-badge').waitFor();
+  assert.match(await page.locator('#water-badge').innerText(), /\/ 12 \(/); // sample plan states 12 bicchieri for Monday
+  await page.evaluate(() => {
+    const key = 'diet_plan_archive:google-user-1';
+    const data = JSON.parse(localStorage.getItem(key));
+    const plan = data.plans.find(p => p.id === data.activeId);
+    const acqua = plan.data.days.lun.meals.find(m => m.id === 'm_arc').items.find(i => /acqua/i.test(i.name));
+    acqua.qty = '1600 ml';
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  await page.reload(); await page.getByRole('heading', { name: 'Il menu di oggi' }).waitFor();
+  await page.getByRole('tab', { name: 'Lunedì' }).click(); await page.locator('#water-badge').waitFor();
+  assert.equal(await page.locator('.water-grid .glass').count(), 8);
+  assert.match(await page.locator('#water-badge').innerText(), /\/ 8 \(/);
+  await page.locator('.water-grid .glass').nth(7).click();
+  assert.equal(await page.getByRole('button', { name: 'Aggiungi un bicchiere' }).isDisabled(), true);
+  assert.deepEqual(errors, []);
+});
+
 test('React replacement requires both confirmations; invalid PDF and cancellation preserve archive', async t => {
   const { page, archive, upload, manage, errors } = await setup(t);
   await manage(); const original = await archive();

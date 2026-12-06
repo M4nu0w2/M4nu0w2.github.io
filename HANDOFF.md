@@ -1,5 +1,48 @@
 # HANDOFF — NutriPro
 
+## WF-012 implementato: obiettivo acqua dal piano - 2026-12-06
+
+Stato corrente; prevale sulle sezioni sotto per WF-012 e per l'ambiente di
+test browser locale.
+
+- **WF-012 chiuso**: il widget acqua in "Oggi" leggeva sempre 12 bicchieri/
+  2,4 L fissi, ignorando il PDF. Decisione del PO in sessione: l'obiettivo
+  ora viene dal piano quando il nutrizionista lo indica (voce "Acqua" nel
+  blocco "Arco della giornata", già presente nel formato PDF attuale),
+  altrimenti resta il default 2,4 L. Bicchiere fisso a 200 ml, non reso
+  configurabile. Nessun settaggio personale per il paziente: la richiesta
+  originale del ticket (obiettivo/misura nei settaggi account) è stata
+  superata dal PO a favore della fonte PDF. Dettagli, scelte di
+  implementazione e cosa resta fuori scopo nel ticket
+  [WF-012](.wayfinder/issues/WF-012-obiettivo-acqua.md).
+- **Deferred, non parte di questo ticket**: default dell'obiettivo
+  configurabile dal nutrizionista per i pazienti senza indicazione nel PDF
+  (richiede un campo in una futura dashboard/editor, oggi non esiste —
+  dipende da WF-050/WF-052); notifiche promemoria acqua (il PO non ha deciso
+  se e come, non approvate da WF-007). Da riprendere con un ticket a parte
+  quando l'editor del piano (WF-052) sarà più definito.
+- **Codice**: `waterGoalMl(day)` nuovo in
+  [src/lib/tracking.mjs](src/lib/tracking.mjs); uso in
+  [src/App.jsx](src/App.jsx) (widget acqua). Nessuna migrazione dati: lo
+  storico `water[day]` resta un conteggio di bicchieri da 200 ml.
+- **Test**: `npm test` 101/101 (nuovo caso per `waterGoalMl`);
+  `npm run test:browser` 23/23 (nuovo e2e in `tests/plans.e2e.cjs`).
+- **Ambiente locale Windows**: l'installazione Playwright in
+  `%TEMP%\pw` era corrotta (cartelle `playwright`/`playwright-core` senza
+  `package.json`, probabile pulizia della cartella temporanea). Reinstallata
+  `playwright@1.61.1` (stessa versione della CI) con
+  `npm install --prefix "$env:TEMP\pw" playwright@1.61.1`; Chromium 1228 era
+  già presente in `%LOCALAPPDATA%\ms-playwright`, non reinstallato. Da
+  ripetere se `%TEMP%` viene pulito di nuovo.
+- **Git**: non ancora committato né pushato in questa sessione.
+
+### Next Steps
+
+1. Review del PO, poi commit (codice + test + ticket/handoff, niente
+   `[skip ci]` visto che c'è codice) e push su `dev` — parte il deploy.
+2. Prossimo ticket da scegliere tra la frontiera sbloccata: WF-052, WF-017,
+   WF-018, WF-019, WF-022, WF-042, WF-050, WF-051, WF-054, WF-010, WF-015.
+
 ## Ripresa e handoff - 2026-12-03
 
 - Il PO ha chiesto di continuare a smaltire i ticket aperti. In questa ripresa

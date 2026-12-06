@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createStore, settingsOf } = require('../src/lib/planStore.mjs');
-const { dayOil, stepOil, formatOil, displayQty } = require('../src/lib/tracking.mjs');
+const { dayOil, stepOil, formatOil, displayQty, waterGoalMl } = require('../src/lib/tracking.mjs');
 
 const diet = name => ({ days: { lun: { meals: [{ items: [{ name, qty: '100 g' }] }] } } });
 function storage() {
@@ -93,4 +93,15 @@ test('PDF units show the original measure with grams in the note', () => {
   assert.deepEqual(displayQty(oil, 'pdf'), { qty: '3 cucchiaini', note: '= 12 g · 1 cucchiaino olio = 4 g' });
   assert.deepEqual(displayQty(oil, 'grams'), { qty: '12 g', note: '1 cucchiaino olio = 4 g (3 cucchiaini)' });
   assert.deepEqual(displayQty({ name: 'Mela', qty: '150 g', rawQty: '150 g', isConverted: false }, 'pdf'), { qty: '150 g', note: '' });
+});
+
+test('the water goal comes from the plan when an Acqua item states one (WF-012)', () => {
+  const day = (name, qty) => ({ meals: [{ items: [{ name, qty }] }] });
+  assert.equal(waterGoalMl(day('Acqua naturale', '2400 ml')), 2400);
+  assert.equal(waterGoalMl(day('Acqua naturale', '2 litri')), 2000);
+  assert.equal(waterGoalMl(day('Acqua naturale', '1,5 l')), 1500);
+  assert.equal(waterGoalMl(day('Mela', '150 g')), null);
+  assert.equal(waterGoalMl(day('Acqua naturale', 'q.b.')), null);
+  assert.equal(waterGoalMl({ meals: [] }), null);
+  assert.equal(waterGoalMl(undefined), null);
 });
