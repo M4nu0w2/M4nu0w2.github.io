@@ -31,29 +31,65 @@ e poi gestirne e monitorarne l'utenza. Non va fatto ora.
   il primo nutrizionista si abilita a mano con una POST.
 - Nessun elenco utenze né indicatori per l'amministratore.
 
-## Decisioni aperte per il PO
+## Scope update - 2026-12-02
 
-Non sono decisioni prese.
+Il PO richiede un backoffice avanzato per gestire tutti i tipi di utente,
+con censimento, registrazione manuale dei pagamenti e possibilità di forzare
+il reset della password. Definire le ulteriori funzioni tipiche di una gestione
+utenze enterprise prima dell'implementazione, prevista in seguito con ponytail.
+Le modalità concrete e i permessi restano da decidere.
 
-1. **Ciclo della candidatura**: stati (in attesa, approvata, rifiutata,
-   sospesa) e se approvare crea da sola il ruolo `nutritionist` e manda un
-   invito per email.
-2. **Chi è amministratore**: chi, come si definisce (oggi `ALLOWED_EMAILS`),
-   accesso separato dall'app del nutrizionista.
-3. **Gestione utenza**: cosa vede l'admin (nutrizionisti, numero di pazienti,
-   ultimo accesso, compliance aggregata) e cosa può fare (sospendere, riattivare,
-   cancellare un account e i suoi dati, WF-030).
-4. **Monitoraggio**: quali indicatori, in relazione a
-   [WF-048](WF-048-agenda-indicatori-business.md).
-5. **Dati dei pazienti**: se l'admin vede i pazienti di un nutrizionista oppure
-   solo conteggi (WF-030: i dati sono visibili a paziente e suo nutrizionista).
-6. **Migrazione delle iscrizioni**: le righe già in `waitlist` diventano
-   candidature o restano un elenco a parte.
+## PO answers - 2026-12-02
+
+- Accesso al backoffice riservato agli amministratori autorizzati dal progetto.
+- L'admin può richiedere il reset della password al successivo accesso.
+- L'admin vede account e stato dei pazienti, non i contenuti dei piani alimentari.
+- Il PO autorizza a prendere le successive decisioni secondo le raccomandazioni
+  dell'assistente per accelerare, segnalando le scelte che richiedono il PO.
+
+## Decisioni delegate - 2026-12-02
+
+- Il backoffice permette ricerca e filtri per ruolo e stato, vista dei dettagli
+  amministrativi, sospensione e riattivazione degli account.
+- Le operazioni amministrative e la registrazione manuale dei pagamenti hanno
+  uno storico con autore e data. I pagamenti registrano importo, valuta, data,
+  metodo e riferimento; la registrazione non effettua un addebito.
+- Le candidature già presenti nella waitlist restano in un elenco separato;
+  eventuale migrazione richiede una scelta esplicita successiva.
+- Il reset password riguarda gli account con password; per accessi tramite
+  provider esterno il recupero resta gestito dal provider.
+- Candidature con stati in attesa, approvata e rifiutata; l'approvazione
+  concede il ruolo nutrizionista. La sospensione riguarda l'account approvato.
+- Il backoffice mostra conteggi di utenti e candidature, stato degli account,
+  ultimo accesso e numero di pazienti per nutrizionista, senza dati dei piani.
+- Il backoffice ha un'area dedicata e accessibile solo agli amministratori
+  esplicitamente autorizzati; una lista di autorizzazione vuota non concede
+  privilegi amministrativi. Ogni operazione verifica il ruolo sul server.
+- L'approvazione abilita il nutrizionista e comunica l'esito via email; un
+  errore di invio non annulla l'approvazione e deve consentire un nuovo invio.
+- Gli amministratori possono cercare i pazienti e vedere la loro relazione con
+  il professionista e lo stato dell'account, senza leggere piani o tracking.
+- La cancellazione su richiesta e l'esportazione seguono WF-030 e WF-034;
+  sospendere un account non cancella i suoi dati.
+- Indicatori iniziali: conteggi per ruolo e stato, candidature per stato,
+  accessi recenti e pazienti collegati. Gli indicatori professionali di
+  WF-048 restano separati e dipendono dai dati disponibili.
 
 ## Acceptance criteria
 
-- Da definire dopo le risposte del PO.
+- Area amministrativa e API accessibili solo ad amministratori autorizzati,
+  con controlli server anche su accesso diretto e lista vuota.
+- Candidature approvabili o rifiutabili, ruolo assegnato all'approvazione e
+  comunicazione ritentabile; waitlist esistente separata.
+- Censimento, ricerca, filtri, dettagli, sospensione e riattivazione per tutti
+  i tipi di utente, nel rispetto delle limitazioni di accesso ai dati.
+- Registrazione manuale dei pagamenti e storico delle operazioni con autore e
+  data; nessun addebito automatico implicito.
+- Reset password per credenziali locali, recupero presso il provider esterno
+  per accessi federati; gestione cancellazione ed export coordinata con WF-034.
+- Indicatori iniziali come sopra; verificare permessi, isolamento dei dati,
+  ritentativi e compatibilità delle utenze esistenti con test appropriati.
 
-## Out of scope
+## Coordinamento
 
-- Pagamenti e piani a pagamento ([WF-032](WF-032-modello-di-ricavo.md)).
+- Modello di ricavo e piani a pagamento: [WF-032](WF-032-modello-di-ricavo.md).

@@ -4,7 +4,7 @@ title: Scomporre NutritionistPage e centralizzare il caricamento dati
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
 status: closed
-assignee: claude
+assignee: null
 assignment: null
 assignment_mode: flexible
 blocked_by: []
@@ -60,19 +60,3 @@ e
 [Andamento compliance e idratazione nel dettaglio paziente](WF-043-andamento-compliance-dettaglio.md):
 farlo prima riduce il lavoro di quei due ticket, ma non li blocca
 formalmente.
-
-## Resolution comment
-
-2026-11-16 — implementato: `NutritionistPage.jsx` (149 righe, 17 `useState`)
-scomposto in [src/components/nutritionist/](../../src/components/nutritionist/)
-(`CopyInvite`, `AddPatientForm`, `PlanUpload`, `PatientDetail`,
-`PatientList`), con `useNutriApi`/`useLoader` in
-[api.mjs](../../src/components/nutritionist/api.mjs) al posto della funzione
-`api()` e del pattern load/error duplicato. Nessun cambio visivo o di
-comportamento. `npm run test:browser` verde senza modifiche ai test
-esistenti.
-
-Nota: la chiusura era già stata registrata in
-[HANDOFF.md](../../HANDOFF.md) e [WAYFINDER.md](../../WAYFINDER.md) il
-2026-11-16, ma questo file era rimasto `status: open` per una svista —
-corretto ora.

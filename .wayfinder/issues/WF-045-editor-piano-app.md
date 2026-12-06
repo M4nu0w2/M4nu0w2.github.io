@@ -3,7 +3,7 @@ id: WF-045
 title: Editor del piano nell'app
 parent: WF-MAP-001
 labels: [wayfinder:grilling]
-status: open
+status: closed
 assignee: null
 assignment: claudio
 assignment_mode: flexible
@@ -51,7 +51,19 @@ Non sono decisioni prese.
    un'interfaccia diversa? Il glossario andrebbe esteso con una nuova voce se
    la risposta è "distinta".
 
-## Acceptance criteria del ticket
+## Resolution comment - 2026-12-02
+
+- Prima versione: il nutrizionista può modificare alimenti, quantità,
+  alternative e pasti. Le conversioni sono ricalcolate con le regole esistenti.
+- La modifica diretta è distinta dalla sostituzione tramite PDF e produce una
+  nuova versione del piano, conservando lo storico precedente.
+- Il paziente vede la versione pubblicata al successivo accesso. Le spunte
+  restano associate alla versione precedente; la nuova parte senza spunte.
+- Il termine «Modifica del piano» distingue l'editor dalla sostituzione tramite
+  PDF ed è registrato in CONTEXT.md. Queste scelte seguono la delega del PO
+  alle raccomandazioni. L'implementazione è nel ticket WF-052.
+
+## Acceptance criteria
 
 - Risposte annotate alle cinque domande sopra.
 - Decisione esplicita su quale termine del glossario usare o aggiungere.

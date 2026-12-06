@@ -1,8 +1,204 @@
-# Handoff sessione decisioni — 2026-11-27
+# HANDOFF — NutriPro
 
-Stato più recente rispetto alle sezioni precedenti. Sessione di decisioni del PO,
-nessuna implementazione, commit o push richiesti. Verificare `git status` prima
-di lavorare: le modifiche al tracker e alla mappa sono locali.
+## Ripresa e handoff - 2026-12-03
+
+- Il PO ha chiesto di continuare a smaltire i ticket aperti. In questa ripresa
+  sono stati letti tracker e ticket, senza modifiche al prodotto o decisioni nuove.
+- `git fetch origin` completato; nessun commit in `HEAD..origin/dev` al controllo.
+  HEAD locale: `321d436`. `.impeccable/` resta non tracciata e non va toccata.
+- Preferenza attiva: `/caveman ultra`, risposte concise in italiano. Le decisioni
+  precedentemente delegate all'assistente sono documentate nei rispettivi ticket.
+- WF-032 resta aperto: prezzi, limiti e durata beta richiedono dati su costi e
+  feedback; WF-031 è rinviato, WF-044 attende WF-034 e WF-048 attende WF-042.
+- È stata proposta la scelta tra raccogliere costi e feedback e implementare un
+  ticket sbloccato; il PO non ha ancora scelto. Riprendere da qui, verificando
+  nuovamente lo stato del tracker e del repository. Nessun deploy eseguito.
+
+## Sessione decisioni editor, template, ricavo e backoffice - 2026-12-02
+
+Decisioni prese dall'assistente su **delega esplicita del PO alle
+raccomandazioni** (non risposte letterali): i ticket lo dichiarano nella sezione
+di risoluzione. Committate e pushate su `dev` il 2026-12-03, commit `1396e3a`,
+`[skip ci]`: solo documentazione, nessun deploy.
+
+- **WF-045 chiuso** (editor del piano): il nutrizionista modifica alimenti,
+  quantità, alternative e pasti; le conversioni sono ricalcolate con le regole
+  esistenti. Ogni modifica produce una nuova versione del piano e conserva lo
+  storico precedente. Il paziente vede la versione pubblicata al successivo
+  accesso; le spunte restano associate alla versione precedente, la nuova parte
+  parte senza spunte. Implementazione in **WF-052**.
+- **WF-047 chiuso** (template di dieta): un template è un piano generico senza
+  paziente, distinguibile dai piani assegnati e senza dati identificativi di
+  pazienti. L'assegnazione crea una copia indipendente, personalizzabile senza
+  propagare modifiche dal template. Implementazione in **WF-053**, dopo WF-052.
+- **WF-032 esteso** (resta `open`): piano intestato al singolo professionista;
+  il paziente individuale ha un livello gratuito e può acquistare premium (fra
+  cui le liste della spesa illimitate di WF-017) e conserva il premium anche
+  collegandosi a un nutrizionista, senza secondo addebito. Se il piano del
+  nutrizionista termina, il paziente tiene account e dati e la gestione
+  professionale viene sospesa. Durante la beta i tester usano il prodotto
+  gratuitamente. Il pagamento è registrato manualmente e attivazione, scadenza e
+  rinnovo sono gestiti esplicitamente dall'amministratore, senza assumere
+  addebiti automatici; alla scadenza il paziente torna al livello gratuito senza
+  perdere dati e riottiene le liste al rinnovo. Il limite del piano
+  professionale conta i pazienti collegati attivi. **Prezzi, limiti e durata
+  della beta restano aperti.**
+- **WF-050 esteso** (resta `open`, implementation): area amministrativa dedicata,
+  accessibile solo agli amministratori autorizzati (lista vuota = nessun
+  privilegio, controlli di ruolo sul server). Approvazione della candidatura con
+  email il cui errore di invio non annulla l'approvazione e resta ritentabile.
+  Gli admin cercano i pazienti e vedono la relazione col professionista e lo
+  stato dell'account, **senza** leggere piani o tracking. Sospendere non
+  cancella dati; cancellazione ed export seguono WF-030 e WF-034. Indicatori
+  iniziali: conteggi per ruolo e stato, candidature per stato, accessi recenti,
+  pazienti collegati.
+- **WF-044** (messages nutrizionista-paziente, resta bloccata da WF-034):
+  entrambe le persone possono iniziare una conversazione testuale in app,
+  separata dalla chat Gemini, senza tempo di risposta garantito; notifiche in
+  app per i non letti. Notifiche esterne, conservazione, cancellazione e ruoli
+  dopo il parere legale.
+- **WF-048** (agenda e indicatori, resta bloccata da WF-042): prima versione
+  limitata a pazienti collegati, ultimo accesso e compliance del singolo
+  nutrizionista sui propri pazienti; nessuna stima di fatturato, appuntamenti o
+  tempo di creazione; agenda e fatturazione richiedono ticket propri.
+- **WF-034** (task legale): punto 11 aggiunto alla checklist — messaggistica
+  diretta (ruoli, base giuridica, conservazione e cancellazione anche alla
+  cessazione del rapporto, contenuto delle notifiche esterne) per coprire WF-044.
+- **Nuovi ticket:** WF-052 «Implementare editor del piano per il nutrizionista»
+  (implementation, libero) e WF-053 «Implementare template di dieta
+  riutilizzabili» (implementation, bloccato da WF-052). Entrambi in
+  `.wayfinder/issues/` e tracciati nel repo.
+- **`CONTEXT.md`**: nuova voce **«Modifica del piano»** — intervento diretto del
+  nutrizionista sui pasti o sugli alimenti che produce una nuova versione
+  conservando la precedente e il suo tracking; da non confondere con la
+  sostituzione del piano tramite PDF. `WAYFINDER.md` aggiornato in «Decisions so
+  far» con WF-045 e WF-047.
+
+### Frontiera dopo questa sessione
+
+Sbloccati e liberi: WF-052, WF-051, WF-042, WF-019, WF-017, WF-018, WF-015,
+WF-012, WF-022, WF-050, WF-010, più le decisioni WF-031/WF-032 e i task
+WF-033/WF-034/WF-041. Bloccati: WF-013 e WF-021 (da WF-010), WF-016 (da
+WF-015), WF-043 (da WF-042 e WF-015), WF-044 (da WF-034), WF-048 (da WF-042),
+WF-053 (da WF-052). WF-046 resta `research`, mai lanciato.
+
+### Next Steps
+
+1. Il PO sceglie: implementare WF-052 (che sblocca WF-053), WF-051 o WF-042,
+   oppure proseguire con le decisioni (WF-031 nome, WF-032 prezzi e limiti,
+   WF-050 candidatura e backoffice).
+2. Le scelte delegate non sono un parere legale: WF-044 e la messaggistica
+   restano subordinate a WF-034.
+3. `git fetch` e controllo di `HEAD..origin/dev` prima di lavorare un ticket.
+
+## Sessione decisioni spesa e nome - 2026-12-01
+
+- WF-017: decisioni del PO registrate nel ticket, che resta aperto per
+  implementazione. Gratis una lista per piano, riutilizzabile azzerando le
+  spunte; future liste illimitate a pagamento. Una spunta copre la voce con le
+  alternative. Aggiornamento del piano o dei giorni su richiesta, conservando
+  le spunte delle voci rimaste uguali.
+- WF-018: decisioni registrate nel ticket, aperto per implementazione.
+  Classificazione locale; reparti Frutta e verdura, Carne e pesce, Latticini e
+  uova, Dispensa, Alternative, Altro. Alternative di reparti diversi insieme
+  nel reparto Alternative.
+- WF-031: deciso un solo nome per nutrizionisti e pazienti, con piani distinti.
+  Resta da scegliere il nome. Domanda pendente: partire da Nutrà, cercare un
+  nome nuovo oppure rimandare e passare al modello di ricavo.
+- Il PO preferisce procedere rapidamente con le decisioni. Preferenza attiva
+  `/caveman ultra`, risposte concise in italiano.
+- `.impeccable/` è non tracciata e non va toccata. Push di codice su `dev`
+  può avviare il deploy; questo aggiornamento è solo documentazione.
+
+## Sessione decisioni del PO, giorno - 2026-11-27
+
+Stato più recente: prevale su tutte le sezioni sotto, compresa quella della
+notte del 2026-11-27 subito dopo (che resta valida per WF-035 e WF-014, ma
+**non** per WF-023, ora chiuso con decisioni diverse dalla proposta lì
+descritta).
+
+### Goal
+
+Smaltire le decisioni di prodotto aperte nel tracker `.wayfinder/` con il PO
+(grilling: domande a scelta multipla, solo risposte reali registrate), poi
+passare all'implementazione dei ticket sbloccati.
+
+### Current Progress
+
+Tutto **committato e pushato** su `dev` (solo documentazione, `[skip ci]`,
+nessun deploy). Ultimo commit `3d24cfc`. Working tree pulito salvo
+`.impeccable/` (non tracciato, non nostro: non toccarlo né committarlo).
+
+- **WF-014** (date reali del tracking): già chiuso nella sessione della notte.
+  Questa sessione aveva raccolto risposte diverse; il PO ha poi confermato
+  **la versione della notte**: spunte vecchie senza data conservate senza
+  attribuzione, conservazione fino a richiesta di cancellazione, **nessun**
+  limite alla modifica dei giorni passati. Perimetro locale + server,
+  Europe/Rome, tracking legato al piano.
+- **WF-042** rinominato «Tracking per data reale, locale e server», esteso
+  alla migrazione del localStorage (`Scope update` nel ticket). Sbloccato.
+- **WF-049** chiuso: il refactor era in `b13ac1c`, mancava solo `status`.
+- **WF-023** (tipi di pasto) **chiuso**: quattro tipi Colazione, Spuntino,
+  Pranzo, Cena; nessun «altro»; nomi sconosciuti scartati con avviso;
+  «arco della giornata» = blocco di indicazioni, non un pasto; id salvati
+  invariati (`meta_mattina`, `merenda`, `spuntino_serale`,
+  `pasto_aggiuntivo_N` → tipo Spuntino); ordine del PDF; elenco unico anche
+  per lo schema Gemini (WF-021). **Resolution update**: nome degli spuntini
+  calcolato dalla posizione — prima del pranzo «Spuntino mattutino», tra
+  pranzo e cena «pomeridiano», dopo cena «serale», numerati se più di uno
+  nella stessa fascia; giorno senza pranzo riferito a colazione/cena; per gli
+  spuntini il nome generato sostituisce quello del PDF (originale conservato
+  nel dato), Colazione/Pranzo/Cena col nome del PDF.
+- **WF-051** creato (implementation): implementare i quattro tipi e i nomi
+  calcolati degli spuntini. Sbloccato.
+- **WF-019** (app installabile): risposte del PO registrate (`PO answers`),
+  ticket ancora `open` perché è implementation. Nome sotto l'icona «Nutrà»
+  per ora (manifest già così; definitivo in WF-031). Icona: ritaglio
+  provvisorio dell'emblema foglia/avocado senza testo, 192/512/maskable, PNG
+  reali < 100 KB. Chiude anche **WF-041** (nota aggiunta lì).
+
+Commit non documentati altrove, del 2026-11-17 (prima di questa sessione):
+`2521e36` log di stage/tipo errore nel callback OAuth, `7638215` DB dell'app
+accanto alla waitlist se `APP_DB_PATH` manca. Il motivo non è annotato.
+
+### What Worked
+
+- Leggere il ticket e il codice prima di chiedere; 3-4 domande per chiamata
+  `AskUserQuestion` (max 4 opzioni), raccomandazione come prima opzione.
+- Quando le risposte del PO si contraddicono (es. «Spuntino» unico ma «chiedere
+  se mattina o pomeriggio»; «non fare altro» ambiguo), fermarsi e chiedere un
+  chiarimento prima di registrare.
+- `git fetch` e controllo di `HEAD..origin/dev` **prima** di chiudere un
+  ticket: un'altra sessione (utente git `Thegoldendice`) lavora sullo stesso
+  tracker.
+- Icona: guardare l'immagine con lo strumento di lettura prima di decidere
+  (ha rivelato che era un mockup).
+
+### What Didn't Work (non ripetere)
+
+- Chiudere WF-014 senza fare fetch: era già stato chiuso nella notte con
+  risposte diverse; push rifiutato, lavoro rifatto. **Sempre fetch prima di
+  lavorare un ticket.**
+- `sed -i` su un file senza cambiare nulla riscrive i fine riga (LF/CRLF) e lo
+  fa risultare modificato: evitare sed «a vuoto», controllare `git status`.
+- La proposta di WF-023 della notte (sette valori + «altro») non è stata
+  accettata: il PO preferisce modelli più semplici di quelli proposti.
+
+### Next Steps
+
+1. Il PO deve scegliere: **implementare WF-019** (ritaglio icone, manifest,
+   meta iOS; verificare CSP/`manifest-src` nel repo Orchestrator; prova reale
+   di installazione su Android e iOS sul dominio), oppure **WF-051** o
+   **WF-042** (sbloccati), oppure proseguire con le decisioni.
+2. Decisioni ancora aperte: WF-017 e WF-018 (spesa: checklist e reparti,
+   domande nei ticket), WF-031 nome, WF-032 ricavo, WF-045 editor piano,
+   WF-050 dashboard admin (6 decisioni). Task: WF-033, WF-034.
+3. Ogni push con codice senza `[skip ci]` nell'ultimo commit fa deploy in
+   produzione: commit locale e review del PO prima di pushare codice.
+4. Preferenza attiva: `/caveman ultra`, risposte concise in italiano; codice,
+   commit e documenti in forma normale.
+
+## Handoff sessione decisioni, notte - 2026-11-27
 
 - WF-035 chiuso: PDF e copia compressa restano nel browser; controllo della
   dimensione, compressione, estrazione, anteprima e conferma, poi salvataggio
@@ -22,7 +218,6 @@ di lavorare: le modifiche al tracker e alla mappa sono locali.
   compatibilità spunte e lista condivisa. Chiedere risposta, non trattare la
   proposta come decisione.
 - Preferenza attiva `/caveman ultra`: risposte concise in italiano.
-# HANDOFF — NutriPro
 
 ## Sei ticket implementation della dashboard nutrizionista chiusi e pushati - 2026-11-16 (notte)
 
