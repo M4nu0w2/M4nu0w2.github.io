@@ -83,6 +83,8 @@ come checklist e per reparto, app installabile.
 
 ## Decisions so far
 
+- [Lista della spesa come checklist](.wayfinder/issues/WF-017-spesa-checklist.md): una lista per piano (gratis), spuntabile voce per voce, giorni e spunte persistiti e azzerabili per riuso. Implementato.
+
 - [Obiettivo acqua](.wayfinder/issues/WF-012-obiettivo-acqua.md): l'obiettivo giornaliero viene dal piano quando il PDF lo indica, altrimenti 2,4 L; nessun obiettivo personale del paziente. Implementato.
 
 - [Modello di ricavo](.wayfinder/issues/WF-032-modello-di-ricavo.md): piani mensili e annuali configurabili, tagli professionali e beta pubblica gratuita; implementazione in WF-054.

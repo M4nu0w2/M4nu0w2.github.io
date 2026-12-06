@@ -40,6 +40,18 @@ test('empty selection and missing diet produce empty lists', () => {
   assert.deepEqual(plain(app().buildShoppingList(null, ['lun'])), []);
   assert.deepEqual(plain(app().buildShoppingList(diet(food('Riso', '100 g')), [])), []);
 });
+test('a checklist item keeps its key when the selected days change its quantity (WF-017)', () => {
+  const data = diet(food('Riso', '100 g'));
+  data.days.mar = { meals: [{ items: [food('Riso', '100 g')] }] };
+  const oneDay = app().buildShoppingItems(data, ['lun']), bothDays = app().buildShoppingItems(data, ['lun', 'mar']);
+  assert.equal(oneDay.length, 1); assert.equal(bothDays.length, 1);
+  assert.equal(oneDay[0].key, bothDays[0].key);
+  assert.equal(oneDay[0].text, 'Riso — 100 g'); assert.equal(bothDays[0].text, 'Riso — 200 g');
+  // Two different foods never collide on the same key.
+  const data2 = diet(food('Riso', '100 g'), food('Pane', '100 g'));
+  const items = app().buildShoppingItems(data2, ['lun']);
+  assert.notEqual(items[0].key, items[1].key);
+});
 test('retains legacy alternatives and converted purchase weights', () => {
   const data = diet(food('Ceci cotti in scatola', '125 g', { rawName: 'Ceci secchi', rawQty: '2,5 cucchiai',
     alt: 'Alt: Lenticchie secche 50 g' }));

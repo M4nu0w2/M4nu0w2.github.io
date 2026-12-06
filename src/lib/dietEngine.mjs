@@ -298,7 +298,7 @@ async function loadPdfEngine() {
       (option.recipeIngredients || []).forEach((ingredient, index) => sumShoppingOption(target.recipeIngredients[index], ingredient));
     }
 
-    function buildShoppingList(data, selectedDays) {
+    function groupShopping(data, selectedDays) {
       const groups = new Map();
       [...new Set(selectedDays)].forEach(dayKey => {
         (data?.days?.[dayKey]?.meals || []).forEach(meal => {
@@ -317,7 +317,18 @@ async function loadPdfEngine() {
           });
         });
       });
-      return [...groups.values()].map(group => group.map(formatShoppingOption).join(' oppure '));
+      return groups;
+    }
+
+    function buildShoppingList(data, selectedDays) {
+      return [...groupShopping(data, selectedDays).values()].map(group => group.map(formatShoppingOption).join(' oppure '));
+    }
+
+    // Same groups as buildShoppingList, with the key a checklist needs to keep a tick across a
+    // change of selected days: it is the food's identity (name + unit), never its summed quantity,
+    // so it stays stable while the total next to it changes (WF-017).
+    function buildShoppingItems(data, selectedDays) {
+      return [...groupShopping(data, selectedDays).entries()].map(([key, group]) => ({ key, text: group.map(formatShoppingOption).join(' oppure ') }));
     }
 
     function getSampleDiet() {
@@ -1346,4 +1357,4 @@ async function loadPdfEngine() {
       return plan;
     }
 
-export { extractPdfText, planFromAssistant, normalizeText, parseSpoonCount, convertQuantityEngine, parseFoodChoices, getFoodChoices, escapeHtml, shoppingQuantity, formatShoppingOption, shoppingOption, shoppingOptionKey, sumShoppingOption, buildShoppingList, getSampleDiet, pdfFoodRow, parsePdfAlternativePage, parsePdfUnitMeasures, applyPdfAlternatives, parseDietPdf };
+export { extractPdfText, planFromAssistant, normalizeText, parseSpoonCount, convertQuantityEngine, parseFoodChoices, getFoodChoices, escapeHtml, shoppingQuantity, formatShoppingOption, shoppingOption, shoppingOptionKey, sumShoppingOption, buildShoppingList, buildShoppingItems, getSampleDiet, pdfFoodRow, parsePdfAlternativePage, parsePdfUnitMeasures, applyPdfAlternatives, parseDietPdf };

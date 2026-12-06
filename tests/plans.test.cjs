@@ -28,6 +28,14 @@ test('first plan active, newer plan archives old data and independent tracking',
   assert.equal(a.plans.length, 2);
   assert.throws(() => f.store.setActive('missing'));
 });
+test('a new plan starts with no shopping checklist; saveTracking accepts shopping (WF-017)', () => {
+  const f = fixture();
+  let a = f.store.importPlan(diet('Riso'));
+  assert.equal(a.plans[0].shopping, null);
+  a = f.store.saveTracking(a.activeId, 'shopping', { days: ['lun'], checked: { k1: true } });
+  assert.deepEqual(a.plans[0].shopping, { days: ['lun'], checked: { k1: true } });
+  assert.throws(() => f.store.saveTracking(a.activeId, 'bogus', {}), /Tracking non valido/);
+});
 test('replacement overwrites only selected active plan and resets its tracking', () => {
   const f = fixture();
   f.store.importPlan(diet('Old'));

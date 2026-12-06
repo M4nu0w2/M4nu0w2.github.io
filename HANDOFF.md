@@ -1,5 +1,40 @@
 # HANDOFF — NutriPro
 
+## WF-017 implementato: lista della spesa come checklist - 2026-12-06
+
+Stato corrente; prevale sulla sezione sotto per WF-017.
+
+- **WF-017 chiuso**: il modale "Esporta lista della spesa" era solo
+  copia/condividi/scarica `.txt`, effimero. Ora è anche una checklist
+  spuntabile persistita per piano (`plan.shopping = { days, checked }`),
+  secondo le risposte del PO già raccolte il 2026-12-01: una lista per piano
+  (gratis), spunta sull'intera voce incluse alternative, giorni modificabili
+  nella stessa lista, "Svuota spunte" per riusarla. Copia/condividi/scarica
+  invariati. Dettagli nel ticket
+  [WF-017](.wayfinder/issues/WF-017-spesa-checklist.md).
+- **Prossimo naturale**: [WF-018](.wayfinder/issues/WF-018-spesa-reparti.md)
+  (raggruppare per reparto), che il ticket stesso segnala come stessa vista
+  da coordinare.
+- **Codice**: `buildShoppingItems` nuovo in
+  [src/lib/dietEngine.mjs](src/lib/dietEngine.mjs) (chiave stabile, stesso
+  raggruppamento di `buildShoppingList`, invariata); whitelist di
+  `saveTracking` estesa a `'shopping'` in
+  [src/lib/planStore.mjs](src/lib/planStore.mjs); checklist in
+  [src/App.jsx](src/App.jsx) (componente `Shopping`).
+- **Test**: `npm test` 103/103; `npm run test:browser` 23/23 — riscritto
+  `tests/shopping-export.e2e.cjs`, che prima asseriva (giustamente, per il
+  comportamento di allora) che il localStorage non cambiasse mai usando
+  l'export: ora cambia by design, persistendo la checklist.
+- **Git**: non ancora committato né pushato in questa sessione.
+
+### Next Steps
+
+1. Review del PO, poi commit (niente `[skip ci]`, c'è codice) e push —
+   parte il deploy.
+2. Prossimo ticket: WF-018 (naturale seguito di WF-017), oppure dalla
+   frontiera WF-052, WF-019, WF-022, WF-042, WF-050, WF-051, WF-054, WF-015.
+   WF-010 resta volutamente non toccato su richiesta del PO.
+
 ## WF-012 implementato: obiettivo acqua dal piano - 2026-12-06
 
 Stato corrente; prevale sulle sezioni sotto per WF-012 e per l'ambiente di

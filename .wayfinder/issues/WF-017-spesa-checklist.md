@@ -3,7 +3,7 @@ id: WF-017
 title: Usare la lista della spesa come checklist in app
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
-status: open
+status: closed
 assignee: null
 assignment: manu
 assignment_mode: flexible
@@ -61,6 +61,32 @@ Non implementare prima che le risposte del PO siano annotate qui.
 - `npm test` e `npm run test:browser` verdi.
 - Ogni push su `dev` fa deploy automatico: l'ultimo commit di un push che
   contiene codice non deve avere `[skip ci]`.
+
+## Implementation comment - 2026-12-06
+
+- `buildShoppingList` in [dietEngine.mjs](../../src/lib/dietEngine.mjs) manteneva
+  internamente una chiave di raggruppamento (nome+unità) per sommare le
+  quantità, ma la scartava restituendo solo stringhe. Estratta in una funzione
+  privata condivisa `groupShopping`; nuovo `buildShoppingItems(data, days)`
+  restituisce `{key, text}[]` con quella stessa chiave esposta — stabile anche
+  cambiando i giorni scelti (la quantità cambia, l'identità della voce no).
+  `buildShoppingList` resta identica, zero impatto sui suoi test esistenti.
+- Nuovo campo per piano `shopping: { days, checked }`, aggiunto alla whitelist
+  di `saveTracking` in [planStore.mjs](../../src/lib/planStore.mjs). Nessuna
+  chiamata di rete: il campo non è per-giorno, il sync verso il server si
+  salta da solo (richiede un `day`, qui assente).
+- [App.jsx](../../src/App.jsx): il modale "Esporta lista della spesa" ora
+  mostra anche la checklist spuntabile (riuso della classe `.food-row`, stesso
+  stile delle righe pasto), con un pulsante "Svuota spunte" per riusare la
+  lista. Selezione giorni e spunte si salvano a ogni tocco e si ricaricano
+  alla riapertura/ricarica pagina. Copia/condividi/scarica `.txt` invariati.
+- Test: nuovo caso in `tests/shopping-list.test.cjs` (chiave stabile cambiando
+  giorni), nuovo in `tests/plans.test.cjs` (default `shopping: null`,
+  `saveTracking('shopping', …)`); `tests/shopping-export.e2e.cjs` riscritto
+  per la persistenza (prima asseriva il contrario, cioè che il localStorage
+  non cambiasse mai aprendo/usando l'export — ora cambia by design) e per i
+  due gruppi di checkbox distinti (giorni vs voci).
+- Verifiche: `npm test` 103/103, `npm run test:browser` 23/23.
 
 ## Progress note - 2026-11-14
 
