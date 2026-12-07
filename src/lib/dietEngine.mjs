@@ -284,8 +284,25 @@ async function loadPdfEngine() {
       return `${option.name.replace(/\s+/g, ' ').trim()} — ${quantity.replace(/\s+/g, ' ')}`;
     }
 
+    // Shopping departments: a static keyword map, local and deterministic, no external service
+    // (WF-018). Order matters: the first list whose keyword matches wins, and is also the
+    // display order the PO chose (Alternative and Altro are never matched here, only assigned
+    // afterwards in buildShoppingItems).
+    const SHOPPING_DEPARTMENTS = ['Frutta e verdura', 'Carne e pesce', 'Latticini e uova', 'Dispensa', 'Alternative', 'Altro'];
+    const DEPARTMENT_KEYWORDS = [
+      ['Carne e pesce', /pollo|tacchino|manzo|vitello|maiale|agnello|coniglio|salmone|tonno|merluzzo|orata|branzino|spigola|pesce|bresaola|prosciutto|speck|salsiccia|calamar|gamber|polpo|cozze|vongole/],
+      ['Latticini e uova', /latte|yogurt|formagg|parmigian|grana\b|mozzarella|ricotta|uov[ao]|frittata|burrata|robiola|stracchino|philadelphia/],
+      ['Dispensa', /pane\b|panin|past[ae]\b|pizza|gnocch|\briso\b|farro|orzo|couscous|fiocch|biscott|miele|olio|\bnoc[ei]\b|mandorl|nocciol|legum|\bcec[ei]\b|fagiol|lenticchi|cereal|farina|zucchero|\bacqua\b|caff[eè]|\bt[eè]\b|crackers?/],
+      ['Frutta e verdura', /mela\b|mele\b|pera\b|pere\b|banana|arancia|kiwi|uva\b|pesca\b|albicocca|fragol|insalata|rucola|spinaci|broccol|zucchin|pomodor|carot|patat|melanzan|peperon|pisell|verdura|frutta|zucca/]
+    ].map(([department, regex]) => [department, new RegExp(regex, 'i')]);
+    function foodDepartment(name) {
+      const text = normalizeText(name || '');
+      const found = DEPARTMENT_KEYWORDS.find(([, regex]) => regex.test(text));
+      return found ? found[0] : 'Altro';
+    }
+
     function shoppingOption(food) {
-      return { name: food.name, repeats: 1, ...shoppingQuantity(food.qty), recipeIngredients: food.recipeIngredients?.map(shoppingOption) };
+      return { name: food.name, repeats: 1, department: foodDepartment(food.name), ...shoppingQuantity(food.qty), recipeIngredients: food.recipeIngredients?.map(shoppingOption) };
     }
 
     function shoppingOptionKey(option) {
@@ -328,7 +345,8 @@ async function loadPdfEngine() {
     // change of selected days: it is the food's identity (name + unit), never its summed quantity,
     // so it stays stable while the total next to it changes (WF-017).
     function buildShoppingItems(data, selectedDays) {
-      return [...groupShopping(data, selectedDays).entries()].map(([key, group]) => ({ key, text: group.map(formatShoppingOption).join(' oppure ') }));
+      return [...groupShopping(data, selectedDays).entries()].map(([key, group]) => ({ key, text: group.map(formatShoppingOption).join(' oppure '),
+        department: group.every(option => option.department === group[0].department) ? group[0].department : 'Alternative' }));
     }
 
     function getSampleDiet() {
@@ -1357,4 +1375,4 @@ async function loadPdfEngine() {
       return plan;
     }
 
-export { extractPdfText, planFromAssistant, normalizeText, parseSpoonCount, convertQuantityEngine, parseFoodChoices, getFoodChoices, escapeHtml, shoppingQuantity, formatShoppingOption, shoppingOption, shoppingOptionKey, sumShoppingOption, buildShoppingList, buildShoppingItems, getSampleDiet, pdfFoodRow, parsePdfAlternativePage, parsePdfUnitMeasures, applyPdfAlternatives, parseDietPdf };
+export { extractPdfText, planFromAssistant, normalizeText, parseSpoonCount, convertQuantityEngine, parseFoodChoices, getFoodChoices, escapeHtml, shoppingQuantity, formatShoppingOption, shoppingOption, shoppingOptionKey, sumShoppingOption, buildShoppingList, buildShoppingItems, SHOPPING_DEPARTMENTS, foodDepartment, getSampleDiet, pdfFoodRow, parsePdfAlternativePage, parsePdfUnitMeasures, applyPdfAlternatives, parseDietPdf };

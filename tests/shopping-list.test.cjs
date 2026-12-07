@@ -40,6 +40,34 @@ test('empty selection and missing diet produce empty lists', () => {
   assert.deepEqual(plain(app().buildShoppingList(null, ['lun'])), []);
   assert.deepEqual(plain(app().buildShoppingList(diet(food('Riso', '100 g')), [])), []);
 });
+test('every food of the sample diet lands in a sensible department (WF-018)', () => {
+  const expected = {
+    'Latte scremato': 'Latticini e uova', "Fiocchi d'avena": 'Dispensa', 'Mela': 'Frutta e verdura',
+    'Noci sgusciate': 'Dispensa', 'Riso integrale': 'Dispensa', 'Ceci cotti in scatola': 'Dispensa',
+    'Insalata verde mista': 'Frutta e verdura', 'Olio extra vergine d\'oliva': 'Dispensa',
+    'Yogurt greco 0%': 'Latticini e uova',
+    'Pane integrale': 'Dispensa', 'Zucchine grigliate': 'Frutta e verdura', 'Acqua naturale': 'Dispensa',
+    'Latte parzialmente scremato': 'Latticini e uova', 'Pane di segale': 'Dispensa', 'Miele': 'Dispensa',
+    'Couscous': 'Dispensa', 'Lenticchie cotte in scatola': 'Dispensa', 'Pomodorini': 'Frutta e verdura',
+    'Salmone al vapore': 'Carne e pesce', 'Fagioli cotti in scatola': 'Dispensa', 'Broccoli al vapore': 'Frutta e verdura',
+    'Yogurt bianco magro': 'Latticini e uova', 'Fiocchi di frumento': 'Dispensa', 'Farro': 'Dispensa',
+    'Piselli freschi': 'Frutta e verdura', 'Orata al cartoccio': 'Carne e pesce', 'Patate al vapore': 'Frutta e verdura',
+    'Fette biscottate integrali': 'Dispensa', 'Orzo': 'Dispensa', 'Tonno al naturale': 'Carne e pesce',
+    'Frittata al forno': 'Latticini e uova', 'Spinaci al vapore': 'Frutta e verdura', 'Biscotti integrali': 'Dispensa',
+    'Filetto di merluzzo': 'Carne e pesce', 'Zucchine ai ferri': 'Frutta e verdura', 'Yogurt greco': 'Latticini e uova',
+    'Noci': 'Dispensa', 'Pizza margherita integrale': 'Dispensa', 'Gnocchi di patate': 'Dispensa',
+    'Ragù magro di vitello': 'Carne e pesce', 'Bresaola': 'Carne e pesce', 'Rucola': 'Frutta e verdura',
+    'Scaglie di parmigiano': 'Latticini e uova', 'Petto di pollo ai ferri': 'Carne e pesce',
+    'Insalata mista con petto di tacchino': 'Carne e pesce'
+  };
+  for (const [name, department] of Object.entries(expected)) assert.equal(app().foodDepartment(name), department, name);
+});
+test('alternatives of different departments fall into a dedicated Alternative department (WF-018)', () => {
+  const pollo = food('Pollo', '150 g', { alternatives: [food('Tofu', '150 g')] });
+  assert.equal(app().buildShoppingItems(diet(pollo), ['lun'])[0].department, 'Alternative');
+  const pollo2 = food('Pollo', '150 g', { alternatives: [food('Tacchino', '150 g')] });
+  assert.equal(app().buildShoppingItems(diet(pollo2), ['lun'])[0].department, 'Carne e pesce');
+});
 test('a checklist item keeps its key when the selected days change its quantity (WF-017)', () => {
   const data = diet(food('Riso', '100 g'));
   data.days.mar = { meals: [{ items: [food('Riso', '100 g')] }] };

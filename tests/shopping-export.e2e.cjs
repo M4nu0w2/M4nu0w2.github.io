@@ -38,6 +38,11 @@ test('mobile export: preview, day selection, clipboard, download, cancel and per
     assert.equal(await page.getByRole('button', { name: 'Condividi', exact: true }).isVisible(), false);
     assert.equal(await dayGroup.getByRole('checkbox').count(), 7);
     assert.ok((await page.locator('#shopping-preview').inputValue()).includes('oppure'));
+    // The checklist and the exported text are both grouped by department, same order (WF-018).
+    const departments = await listGroup.locator('fieldset.shopping-department legend').allInnerTexts();
+    assert.deepEqual(departments, ['Frutta e verdura', 'Carne e pesce', 'Latticini e uova', 'Dispensa']);
+    const previewLines = (await page.locator('#shopping-preview').inputValue()).split('\n');
+    assert.deepEqual(departments, previewLines.filter(line => departments.includes(line)));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
     await page.screenshot({ path: path.join(os.tmpdir(), 'nutripro-shopping-mobile.png'), fullPage: true });
     await page.getByRole('button', { name: 'Copia lista', exact: true }).click();

@@ -83,6 +83,8 @@ come checklist e per reparto, app installabile.
 
 ## Decisions so far
 
+- [Lista della spesa per reparto](.wayfinder/issues/WF-018-spesa-reparti.md): mappa statica di parole chiave, reparti Frutta e verdura/Carne e pesce/Latticini e uova/Dispensa/Alternative/Altro in quest'ordine, sia in app sia nell'export testuale. Implementato.
+
 - [Lista della spesa come checklist](.wayfinder/issues/WF-017-spesa-checklist.md): una lista per piano (gratis), spuntabile voce per voce, giorni e spunte persistiti e azzerabili per riuso. Implementato.
 
 - [Obiettivo acqua](.wayfinder/issues/WF-012-obiettivo-acqua.md): l'obiettivo giornaliero viene dal piano quando il PDF lo indica, altrimenti 2,4 L; nessun obiettivo personale del paziente. Implementato.

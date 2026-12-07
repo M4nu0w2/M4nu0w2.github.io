@@ -1,5 +1,41 @@
 # HANDOFF — NutriPro
 
+## WF-018 implementato: lista della spesa per reparto - 2026-12-06
+
+Stato corrente; prevale sulla sezione sotto per WF-018. Leggere anche la
+nota d'ambiente qui sotto prima di lanciare altri test browser.
+
+- **WF-018 chiuso**: lista della spesa (in app ed export testuale) ora
+  divisa per reparto — Frutta e verdura, Carne e pesce, Latticini e uova,
+  Dispensa, Alternative (alternative di reparti diversi nello stesso
+  gruppo), Altro — via mappa statica di parole chiave, locale, nessuna
+  chiamata di rete. Dettagli nel ticket
+  [WF-018](.wayfinder/issues/WF-018-spesa-reparti.md).
+- **Nota d'ambiente importante**: il server dei test e2e legge `dist/` da
+  file ad ogni richiesta; `npm run test:browser` **non ricostruisce** il
+  bundle da solo. Durante questa sessione un giro di test è risultato verde
+  per puro timing mentre il bundle era ancora quello precedente alle
+  modifiche (non un bug nel codice, un falso positivo nel test). **Da ora:
+  sempre `npm run build` subito prima di `npm run test:browser`** dopo aver
+  toccato `src/`.
+- **Codice**: `foodDepartment`/`SHOPPING_DEPARTMENTS` nuovi in
+  [src/lib/dietEngine.mjs](src/lib/dietEngine.mjs) (riusa `groupShopping`
+  già estratta per WF-017); raggruppamento per reparto in
+  [src/App.jsx](src/App.jsx) (checklist e testo esportato).
+- **Test**: `npm test` 105/105; `npm run test:browser` 23/23 (dopo rebuild
+  esplicito — vedi nota sopra).
+- **Git**: non ancora committato né pushato in questa sessione (include
+  anche WF-012 e WF-017, mai pushati prima).
+
+### Next Steps
+
+1. Review del PO, poi commit (niente `[skip ci]`, c'è codice) e push —
+   parte il deploy. Tre ticket accumulati in questa sessione (WF-012,
+   WF-017, WF-018): valutare se un commit per ticket o uno solo.
+2. Prossimo ticket dalla frontiera: WF-052, WF-019, WF-022, WF-042, WF-050,
+   WF-051, WF-054, WF-015. WF-010 resta volutamente non toccato su
+   richiesta del PO.
+
 ## WF-017 implementato: lista della spesa come checklist - 2026-12-06
 
 Stato corrente; prevale sulla sezione sotto per WF-017.
