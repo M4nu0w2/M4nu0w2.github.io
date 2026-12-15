@@ -4,7 +4,7 @@ title: Tracking per data reale, locale e server
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
 status: open
-assignee: null
+assignee: manu
 assignment: null
 assignment_mode: flexible
 blocked_by: [WF-014]
@@ -70,3 +70,31 @@ data** (né in locale né in `plan_tracking`), fuori dal calendario. Nessun
 limite alla modifica dei giorni passati (confermato dal PO il 2026-11-27).
 Limite tecnico della copia locale da verificare qui. Le voci «formato della
 data e fuso» in `Out of scope` sono ora decise in WF-014.
+
+## PO answer - 2026-12-15
+
+Manu (PO): nella pagina Oggi la scheda di un altro giorno vale la data di quel
+giorno nella settimana corrente (lun-dom, Europe/Rome); permette di correggere
+ieri e anticipare domani. Giorni di menu che non sono giorni della settimana
+valgono oggi.
+
+## Progress note - 2026-12-15 (implementato, non committato)
+
+- Server: migrazione 2 ricostruisce `plan_tracking` con colonna `date`
+  (PK `patient_sub, plan_id, date, day, field`); le righe esistenti passano a
+  `date = ''` e restano conservate. `trackingFor` restituisce solo righe datate,
+  per data; `saveTracking` richiede `date` valida (YYYY-MM-DD, da 2020-01-01 a
+  oggi + 7 giorni). `POST /api/tracking` accetta `date`; il dettaglio
+  nutrizionista restituisce anche `date`.
+- Client: nuovo `src/lib/dates.mjs` (data di Roma, giorno -> data della
+  settimana). Spunte, acqua e olio in `plan.checked|water|oil[data]`; chiavi
+  per giorno della settimana già salvate restano nell'archivio ma non sono
+  mostrate. La dashboard nutrizionista legge per data.
+- Test: `npm test` 104/104 (test di migrazione con righe legacy, date non
+  valide, stesso giorno in settimane diverse, accordo data server/client).
+- **Non verificato:** `npm run test:browser` non eseguibile qui (modulo
+  `playwright` assente); aggiornati a mano `settings.e2e.cjs` e
+  `nutritionist.e2e.cjs`, mai lanciati. Limite tecnico della copia locale
+  (localStorage) non misurato. Nessuna verifica su prod.
+- Da fare per chiudere: lanciare i test browser, verificare su smartphone,
+  committare senza `[skip ci]`.

@@ -4,7 +4,7 @@ title: Implementare il calendario aderenza
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
 status: open
-assignee: null
+assignee: manu
 assignment: manu
 assignment_mode: flexible
 blocked_by: [WF-014]
@@ -58,3 +58,19 @@ stesse regole di questo ticket,
 [Andamento compliance e idratazione nel dettaglio paziente](WF-043-andamento-compliance-dettaglio.md).
 Nessuna decisione presa qui: restano aperte le stesse domande per il PO già
 annotate sopra.
+
+## PO answers - 2026-12-15
+
+Risposte di Manu (PO) in sessione:
+- Solo piano attivo; niente piani inattivi nel calendario.
+- Giorno senza alcuna spunta: «nessun dato», cella neutra, non 0%.
+
+## Progress note - 2026-12-15
+
+Verificato nel codice: il tracking locale è ancora per giorno della settimana
+(`plan.checked[day]`, `plan.water[day]`, `plan.oil[day]` in
+`src/lib/planStore.mjs` e `src/App.jsx`), non per data. Decisione WF-014 presa,
+ma la sua implementazione locale è in
+[Tracking per data reale, locale e server](WF-042-tracking-data-reale-server.md),
+ancora aperto. Senza quei dati il calendario non può mostrare percentuali per
+giorno di calendario. Implementazione non iniziata; serve decidere l'ordine con il PO.
