@@ -18,8 +18,9 @@ function gramsOf(qty) {
 // One source of truth: a checked oil row counts its planned grams unless the user
 // recorded an effective quantity. Sub-items of a checked recipe count too; prescribed
 // alternatives never do, because the check does not say which one was eaten.
-function dayOil(plan, day) {
-  const checked = plan?.checked?.[day] || {}, recorded = plan?.oil?.[day] || {};
+// `day` picks the menu, `date` the tracking bucket (the real calendar date; legacy callers pass the weekday).
+function dayOil(plan, day, date = day) {
+  const checked = plan?.checked?.[date] || {}, recorded = plan?.oil?.[date] || {};
   const rows = {};
   let planned = 0, consumed = 0;
   (plan?.data?.days?.[day]?.meals || []).forEach((meal, mi) => {

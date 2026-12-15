@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNutriApi, useLoader } from './api.mjs';
 import { CopyInvite } from './CopyInvite.jsx';
 import { PlanUpload } from './PlanUpload.jsx';
+import { dateForDayKey, romeDate } from '../../lib/dates.mjs';
 import { isCountedItem, displayQty, dayOil, formatOil } from '../../lib/tracking.mjs';
 import { dayTabKeyDown } from '../../lib/tabs.mjs';
 import { getFoodChoices } from '../../lib/dietEngine.mjs';
@@ -22,10 +23,12 @@ function PatientDetail({ patient, csrf, refreshList }) {
   if (error) return <div className="nutri-detail"><p className="notice error" role="alert">{error}</p><button className="btn secondary small" onClick={load}>Riprova</button></div>;
   if (!detail) return <div className="nutri-detail"><p role="status">Caricamento…</p></div>;
   const { plan, tracking } = detail;
-  const checked = day && tracking[day]?.checked?.value || {};
-  const water = day && tracking[day]?.water?.value || 0;
-  const oilRecorded = day && tracking[day]?.oil?.value || {};
-  const oil = day ? dayOil({ data: plan?.data, checked: { [day]: checked }, oil: { [day]: oilRecorded } }, day) : null;
+  // The selected menu day is that weekday of the current week, as in the patient's app (WF-042).
+  const date = day ? dateForDayKey(day, detail.date || romeDate()) : null;
+  const checked = date && tracking[date]?.checked?.value || {};
+  const water = date && tracking[date]?.water?.value || 0;
+  const oilRecorded = date && tracking[date]?.oil?.value || {};
+  const oil = day ? dayOil({ data: plan?.data, checked: { [date]: checked }, oil: { [date]: oilRecorded } }, day, date) : null;
   const warnings = plan?.data?.metadata?.quality?.warnings || [];
   return <div className="nutri-detail">
     {detail.patient.inviteUrl && <CopyInvite url={detail.patient.inviteUrl} />}

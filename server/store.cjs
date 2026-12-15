@@ -18,6 +18,17 @@ function validPlanData(data) {
 const ROME_WEEKDAY = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', weekday: 'short' });
 const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 const dayKeyFor = now => DAY_KEYS[WEEKDAY_INDEX[ROME_WEEKDAY.format(new Date(now))]];
+// Tracking is keyed by the Italian calendar date (WF-014/WF-042). Same rule as src/lib/dates.mjs,
+// which the server image does not ship; tests/store.test.cjs keeps the two in step.
+const ROME_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' });
+const romeDate = now => ROME_DATE.format(new Date(now));
+function validDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+  if (!match) return false;
+  const [year, month, day] = match.slice(1).map(Number), check = new Date(Date.UTC(year, month - 1, day));
+  return check.getUTCFullYear() === year && check.getUTCMonth() === month - 1 && check.getUTCDate() === day;
+}
+const MAX_DAYS_AHEAD = 7, MIN_DATE = '2020-01-01';
 
 // Versioned migrations: each entry runs once, inside a transaction, recorded in schema_migrations.
 const MIGRATIONS = [
@@ -61,6 +72,25 @@ const MIGRATIONS = [
       updated_at TEXT NOT NULL,
       PRIMARY KEY (patient_sub, plan_id, day, field)
     );
+  `],
+  // Real-date tracking. Rows written before this migration only know the weekday: they keep
+  // date = '' and are conserved without attribution to any calendar date (WF-014).
+  [2, `
+    CREATE TABLE plan_tracking_new (
+      patient_sub TEXT NOT NULL,
+      plan_id INTEGER NOT NULL REFERENCES plans(id),
+      date TEXT NOT NULL DEFAULT '',
+      day TEXT NOT NULL,
+      field TEXT NOT NULL CHECK (field IN ('checked', 'water', 'oil')),
+      value_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (patient_sub, plan_id, date, day, field)
+    );
+    INSERT INTO plan_tracking_new (patient_sub, plan_id, date, day, field, value_json, updated_at)
+      SELECT patient_sub, plan_id, '', day, field, value_json, updated_at FROM plan_tracking;
+    DROP TABLE plan_tracking;
+    ALTER TABLE plan_tracking_new RENAME TO plan_tracking;
+    CREATE INDEX plan_tracking_date ON plan_tracking(patient_sub, plan_id, date);
   `]
 ];
 
@@ -155,23 +185,29 @@ function createAppStore(dbPath, now = Date.now) {
       const row = open().prepare('SELECT * FROM plans WHERE patient_id = ? ORDER BY id DESC LIMIT 1').get(patientId);
       return row ? { id: row.id, name: row.name, data: JSON.parse(row.data_json), createdAt: row.created_at } : null;
     },
-    saveTracking(patientSub, planId, day, field, value) {
+    // `date` is the Italian calendar day (YYYY-MM-DD) the ticks belong to; `day` is the plan's menu day.
+    saveTracking(patientSub, planId, day, field, value, date) {
       if (!TRACKING_FIELDS.includes(field)) throw Object.assign(new Error('invalid_field'), { status: 422, code: 'invalid_field' });
       if (typeof day !== 'string' || !/^[a-z0-9_-]{1,20}$/i.test(day)) throw Object.assign(new Error('invalid_day'), { status: 422, code: 'invalid_day' });
+      if (!validDate(date)) throw Object.assign(new Error('invalid_date'), { status: 422, code: 'invalid_date' });
+      const latest = new Date(Date.parse(`${romeDate(now())}T00:00:00Z`) + MAX_DAYS_AHEAD * 86400000).toISOString().slice(0, 10);
+      if (date < MIN_DATE || date > latest) throw Object.assign(new Error('date_out_of_range'), { status: 422, code: 'date_out_of_range' });
       const json = JSON.stringify(value === undefined ? null : value);
       if (json.length > 65536) throw Object.assign(new Error('payload_too_large'), { status: 413, code: 'payload_too_large' });
-      open().prepare(`INSERT INTO plan_tracking (patient_sub, plan_id, day, field, value_json, updated_at) VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(patient_sub, plan_id, day, field) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`)
-        .run(patientSub, planId, day, field, json, iso());
+      open().prepare(`INSERT INTO plan_tracking (patient_sub, plan_id, date, day, field, value_json, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(patient_sub, plan_id, date, day, field) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`)
+        .run(patientSub, planId, date, day, field, json, iso());
     },
-    trackingFor(patientSub, planId, day) {
-      const rows = day
-        ? open().prepare('SELECT day, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ? AND day = ?').all(patientSub, planId, day)
-        : open().prepare('SELECT day, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ?').all(patientSub, planId);
+    // Dated rows only, grouped by date. Rows without a date (recorded per weekday before WF-042)
+    // stay in the database but are never attributed to a calendar date.
+    trackingFor(patientSub, planId, date) {
+      const rows = date
+        ? open().prepare("SELECT date, day, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ? AND date = ?").all(patientSub, planId, date)
+        : open().prepare("SELECT date, day, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ? AND date <> ''").all(patientSub, planId);
       const tracking = {};
       for (const row of rows) {
-        tracking[row.day] ||= {};
-        try { tracking[row.day][row.field] = { value: JSON.parse(row.value_json), updatedAt: row.updated_at }; } catch { /* skip unreadable row */ }
+        tracking[row.date] ||= {};
+        try { tracking[row.date][row.field] = { value: JSON.parse(row.value_json), day: row.day, updatedAt: row.updated_at }; } catch { /* skip unreadable row */ }
       }
       return tracking;
     },
@@ -179,4 +215,4 @@ function createAppStore(dbPath, now = Date.now) {
   };
 }
 
-module.exports = { createAppStore, validPlanData, dayKeyFor, ROLES, TRACKING_FIELDS };
+module.exports = { createAppStore, validPlanData, dayKeyFor, romeDate, ROLES, TRACKING_FIELDS };
