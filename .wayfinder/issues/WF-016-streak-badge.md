@@ -3,8 +3,8 @@ id: WF-016
 title: Implementare streak e badge di aderenza
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
-status: open
-assignee: null
+status: closed
+assignee: manu
 assignment: manu
 assignment_mode: flexible
 blocked_by: [WF-015]
@@ -53,3 +53,22 @@ Rimando a
 [Andamento compliance e idratazione nel dettaglio paziente](WF-043-andamento-compliance-dettaglio.md),
 che nella vista nutrizionista riuserà le stesse regole di aderenza decise
 qui, non una definizione propria. Nessuna decisione presa su questo ticket.
+
+## PO answers - 2026-12-15
+
+Risposte di Manu (PO) in sessione:
+- Giorno rispettato: 100% degli alimenti; acqua e olio non contano.
+- Un giorno senza dati interrompe la serie (oggi, finché non finisce, no).
+- Solo piano attivo.
+- Badge: uno solo, graduale: una fiamma gialla che cresce con la serie.
+  Le soglie non sono state fissate dal PO: proposta del prodotto, modificabile
+  in `FLAME_LEVELS` ([adherence.mjs](../../src/lib/adherence.mjs)): Scintilla 1,
+  Fiammella 3, Fuoco 7, Falò 14, Rogo 30, Inferno 100 giorni.
+
+## Resolution comment
+
+2026-12-15 — implementato localmente, non verificato su smartphone né in produzione.
+Serie corrente e migliore e livelli della fiamma nella pagina «Aderenza»,
+tutto derivato da `plan.checked[data]`, senza stato duplicato; il livello
+«ottenuto» segue la serie migliore. Test sui casi limite (giorno parziale,
+buco, oggi aperto, chiavi legacy) in `tests/adherence.test.cjs`.

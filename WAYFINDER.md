@@ -91,6 +91,12 @@ come checklist e per reparto, app installabile.
 
 - [Editor del piano](.wayfinder/issues/WF-045-editor-piano-app.md): modifica diretta con nuova versione e storico conservato; implementazione in WF-052.
 
+- [Implementare il calendario aderenza](.wayfinder/issues/WF-015-calendario-aderenza.md) e [streak e badge](.wayfinder/issues/WF-016-streak-badge.md): pagina «Aderenza» per il piano attivo, 100% degli alimenti per giorno rispettato, giorno senza dati = nessun dato e interrompe la serie, fiamma che cresce con la serie; implementato localmente (117/117 unitari, 25/25 browser), non verificato su dispositivo.
+
+- [Checklist della spesa](.wayfinder/issues/WF-017-spesa-checklist.md) e [reparti](.wayfinder/issues/WF-018-spesa-reparti.md): lista per reparto in app ed export, salvata come checklist nel piano (una per piano, aggiornabile conservando le spunte); implementato localmente.
+
+- [Ridurre il peso di icon-512.png](.wayfinder/issues/WF-041-peso-icon-512.md): PNG reale da 52 KB; [WF-019](.wayfinder/issues/WF-019-pwa-installabile.md) implementato, resta da verificare l'installazione su dispositivo.
+
 - [Database alimentare per macro e micronutrienti](.wayfinder/issues/WF-046-database-alimentare-ricerca.md): ricerca chiusa, nessuna adozione; BDA (IEO) la più adatta ma uso commerciale solo con autorizzazione scritta, USDA CC0, Open Food Facts ODbL; da verificare importo BDA e CREA ([documento](docs/research/database-alimentare.md)).
 
 - [Tracking per data reale](.wayfinder/issues/WF-014-date-tracking.md): spunte, acqua e olio separati per data italiana, in locale e sul server.

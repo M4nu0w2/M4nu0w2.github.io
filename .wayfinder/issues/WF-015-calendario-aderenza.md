@@ -3,11 +3,11 @@ id: WF-015
 title: Implementare il calendario aderenza
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
-status: open
+status: closed
 assignee: manu
 assignment: manu
 assignment_mode: flexible
-blocked_by: [WF-014]
+blocked_by: [WF-014, WF-042]
 ---
 
 # Implementare il calendario aderenza
@@ -74,3 +74,16 @@ ma la sua implementazione locale è in
 [Tracking per data reale, locale e server](WF-042-tracking-data-reale-server.md),
 ancora aperto. Senza quei dati il calendario non può mostrare percentuali per
 giorno di calendario. Implementazione non iniziata; serve decidere l'ordine con il PO.
+
+## Resolution comment
+
+2026-12-15 — implementato localmente, non verificato su smartphone né in produzione.
+Pagina `/adherence` («Aderenza»): calendario mensile navigabile del piano attivo,
+percentuale per giorno calcolata con lo stesso conteggio della pagina Oggi
+(`dayProgress`, sottovoci incluse), «–» per i giorni senza spunte. Dati per data
+reale da [Tracking per data reale, locale e server](WF-042-tracking-data-reale-server.md);
+le vecchie spunte per giorno della settimana non compaiono. Su mobile la voce
+sta fuori dalla barra in basso (già a cinque colonne) e si apre dal pulsante
+«Aderenza e serie» in Oggi. Aggiunta la rotta `/adherence` alle rotte servite
+dal server. Test: `tests/adherence.test.cjs`, `tests/adherence.e2e.cjs`;
+`npm test` 117/117, `npm run test:browser` 25/25.

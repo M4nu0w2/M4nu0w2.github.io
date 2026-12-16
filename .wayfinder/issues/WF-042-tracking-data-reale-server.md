@@ -98,3 +98,9 @@ valgono oggi.
   (localStorage) non misurato. Nessuna verifica su prod.
 - Da fare per chiudere: lanciare i test browser, verificare su smartphone,
   committare senza `[skip ci]`.
+
+## Progress note - 2026-12-15 (test browser)
+
+`npm run test:browser` ora eseguibile (Playwright in devDependencies): 25/25 verdi,
+inclusi `settings.e2e` e `nutritionist.e2e`. Restano deploy con migrazione 2 su Hermes
+e prova su smartphone.

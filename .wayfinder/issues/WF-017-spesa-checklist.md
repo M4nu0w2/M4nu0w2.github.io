@@ -3,8 +3,8 @@ id: WF-017
 title: Usare la lista della spesa come checklist in app
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
-status: open
-assignee: null
+status: closed
+assignee: manu
 assignment: manu
 assignment_mode: flexible
 blocked_by: []
@@ -73,3 +73,17 @@ nutrizionista non ha alcuna vista sulla lista della spesa dei propri
 pazienti. Non è una decisione, solo un fatto da tenere presente
 nell'implementazione di questo ticket e di
 [Raggruppare la lista della spesa per reparto](WF-018-spesa-reparti.md).
+
+## Resolution comment
+
+2026-12-15 — implementato localmente, non verificato su smartphone né in produzione.
+Dalla finestra di esportazione, «Apri come checklist» salva la lista in
+`plan.shopping` (campo distinto dalle spunte dei pasti; gli archivi senza il
+campo restano validi; scrittura solo sul piano attivo con `saveShopping`).
+Una lista per piano; una spunta vale per l'intera voce con le alternative; la
+lista è un'istantanea che non cambia col piano finché si usa «Aggiorna lista dal
+piano», anche con altri giorni: le spunte delle voci rimaste uguali restano, le
+nuove partono senza spunta. «Azzera spunte» per riutilizzarla. Aprire o chiudere
+l'esportazione non scrive nulla. Copia, condivisione e `.txt` invariati. Il piano
+sostituito con PDF riparte senza lista. Test: `tests/shopping-departments.test.cjs`,
+`tests/shopping-checklist.e2e.cjs`.

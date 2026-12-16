@@ -3,8 +3,8 @@ id: WF-018
 title: Raggruppare la lista della spesa per reparto
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
-status: open
-assignee: null
+status: closed
+assignee: manu
 assignment: manu
 assignment_mode: flexible
 blocked_by: []
@@ -62,3 +62,14 @@ Stesso fatto verificato annotato in
 [Usare la lista della spesa come checklist in app](WF-017-spesa-checklist.md):
 la lista della spesa esiste solo lato paziente, il nutrizionista non la
 vede. Da tenere presente coordinando le modifiche ai due ticket.
+
+## Resolution comment
+
+2026-12-15 — implementato localmente, non verificato in produzione.
+`src/lib/shopping.mjs`: mappa di parole chiave locale, reparti nell'ordine deciso
+(Frutta e verdura, Carne e pesce, Latticini e uova, Dispensa, Alternative, Altro),
+«Altro» come ripiego. Voce con alternative di reparti diversi va in «Alternative»,
+dello stesso reparto resta lì. Lista in app, checklist ed export `.txt` raggruppati
+nello stesso ordine (intestazioni in maiuscolo). `buildShoppingList` invariata
+(test esistenti verdi). Limite noto: parole chiave a corrispondenza d'inizio parola,
+non un dizionario completo; i nomi non riconosciuti finiscono in Altro.
