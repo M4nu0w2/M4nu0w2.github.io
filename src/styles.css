@@ -32,3 +32,12 @@
 .nutri-form{width:min(100%,440px);margin-bottom:0}
 .nutri-upload{display:grid;gap:10px;max-width:520px}
 @media(max-width:760px){.nutri-row-head{padding:12px 14px}.nutri-detail{padding:14px}.nutri-shell .sidebar nav{display:none}.nutri-shell .page{padding-bottom:40px}}
+
+.streak-card{display:flex;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:16px}.streak-card h2{margin:0 0 4px}.streak-card p{margin:4px 0 0}.flame{flex:none;color:var(--muted)}
+.badge-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:16px}.badge-level{display:grid;justify-items:center;gap:4px;text-align:center;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 8px;opacity:.6}.badge-level.reached{opacity:1;border-color:#f59e0b}.badge-level .flame{width:32px;height:32px}.badge-level span{font-size:.8rem}
+.calendar-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:16px}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.calendar-head h2{margin:0;text-transform:capitalize;font-size:1.1rem}
+.calendar-grid{display:grid;gap:4px}.calendar-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calendar-weekday{text-align:center;font-size:.75rem;color:var(--muted)}
+.calendar-cell{display:grid;align-content:center;justify-items:center;aspect-ratio:1/1;min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--bg);padding:2px;min-width:0}.calendar-cell.empty{border-color:transparent;background:transparent}.calendar-cell.partial,.calendar-cell.complete{background:color-mix(in srgb,var(--green) calc(var(--p) * .55%),var(--bg));border-color:color-mix(in srgb,var(--green) calc(var(--p) * 1%),var(--border))}.calendar-cell.complete{color:#04201a;background:var(--green)}.calendar-cell.nodata{color:var(--muted)}.calendar-cell.today{outline:2px solid #f59e0b;outline-offset:1px}.calendar-day{font-weight:700;font-size:.9rem}.calendar-pct{font-size:.68rem}
+@media(max-width:400px){.streak-card{flex-direction:column;align-items:flex-start}.calendar-pct{font-size:.6rem}.calendar-card{padding:10px}}
+.checklist{display:grid;gap:14px;margin:12px 0}.checklist h3{margin:0 0 6px;font-size:.95rem;color:var(--green)}.checklist-days{margin:12px 0}.checklist-days summary{cursor:pointer;padding:8px 0}
+@media(max-width:760px){.nav-desktop-only{display:none}}

@@ -40,6 +40,19 @@ function dayOil(plan, day, date = day) {
   return { planned, consumed, rows };
 }
 
+// Counted items of a menu day and how many are ticked on a real date. The Oggi counter, the
+// adherence calendar and the streak all read this, so they can never disagree.
+function dayProgress(plan, day, date = day) {
+  const checked = plan?.checked?.[date] || {};
+  let total = 0, done = 0;
+  (plan?.data?.days?.[day]?.meals || []).forEach((meal, mi) => meal.items.forEach((item, ii) => {
+    if (!isCountedItem(item, ii, meal.items)) return;
+    total++;
+    if (checked[itemKey(item, mi, ii)]) done++;
+  }));
+  return { done, total };
+}
+
 function stepOil(grams, direction) {
   const next = Math.round(grams / OIL_STEP_GRAMS) * OIL_STEP_GRAMS + direction * OIL_STEP_GRAMS;
   return Math.max(0, Math.min(OIL_MAX_GRAMS, next));
@@ -76,4 +89,4 @@ function waterGoalMl(day) {
   return null;
 }
 
-export { itemKey, isOil, isCountedItem, gramsOf, dayOil, stepOil, formatOil, displayQty, waterGoalMl, OIL_GRAMS_PER_TEASPOON, OIL_STEP_GRAMS };
+export { itemKey, isOil, isCountedItem, gramsOf, dayOil, dayProgress, stepOil, formatOil, displayQty, waterGoalMl, OIL_GRAMS_PER_TEASPOON, OIL_STEP_GRAMS };
