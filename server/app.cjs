@@ -20,7 +20,7 @@ const LANDING_CSP = "default-src 'self'; script-src 'self'; style-src 'self' htt
 const LANDING_TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8', '.ico': 'image/x-icon' };
-const APP_ROUTES = new Set(['/login', '/plans', '/chat', '/settings']);
+const APP_ROUTES = new Set(['/login', '/plans', '/chat', '/settings', '/adherence']);
 const isAppRoute = route => APP_ROUTES.has(route) || /^\/plans\/[a-zA-Z0-9_-]+$/.test(route) ||
   route === '/nutritionist' || /^\/nutritionist\/[a-zA-Z0-9_\/-]*$/.test(route);
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'";
@@ -146,7 +146,7 @@ function createAuthServer(config, { oauthClient, now = Date.now, geminiService, 
   const joinName = config.secure ? '__Host-nutra_join' : 'nutra_join';
   const shell = fs.readFileSync(path.join(ROOT, 'index.html'));
   const files = new Map([
-    [`${APP}/icon-512.png`, { file: path.join(ROOT, 'icon-512.png'), type: 'image/png' }],
+    ...['icon-512.png', 'icon-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png'].map(name => [`${APP}/${name}`, { file: path.join(ROOT, name), type: 'image/png' }]),
     [`${APP}/manifest.webmanifest`, { file: path.join(ROOT, 'manifest.webmanifest'), type: 'application/manifest+json' }],
   ]);
   for (const name of fs.readdirSync(path.join(ROOT, 'assets'))) {
