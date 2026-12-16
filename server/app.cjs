@@ -20,7 +20,7 @@ const LANDING_CSP = "default-src 'self'; script-src 'self'; style-src 'self' htt
 const LANDING_TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8', '.ico': 'image/x-icon' };
-const APP_ROUTES = new Set(['/login', '/plans', '/chat', '/settings', '/adherence']);
+const APP_ROUTES = new Set(['/login', '/plans', '/chat', '/settings', '/adherence', '/admin']);
 const isAppRoute = route => APP_ROUTES.has(route) || /^\/plans\/[a-zA-Z0-9_-]+$/.test(route) ||
   route === '/nutritionist' || /^\/nutritionist\/[a-zA-Z0-9_\/-]*$/.test(route);
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'";
@@ -73,6 +73,9 @@ function configFromEnv(env) {
       GEMINI_MODEL: env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
     },
     ready: Boolean(clientId && clientSecret), sessionTtl, sessionSecret, flowTtl: 10 * 60000,
+    // Explicit back-office admins (WF-050). Empty never grants anything; while ADMIN_EMAILS is unset the
+    // previous rule (a non-empty ALLOWED_EMAILS list) keeps working so existing deployments are not locked out.
+    adminEmails: (env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
     allowedEmails: (env.ALLOWED_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
     deploySha: /^[a-f0-9]{40}$/.test(env.NUTRIPRO_SHA || '') ? env.NUTRIPRO_SHA : 'unknown',
     trustProxy: env.TRUST_PROXY === 'true',
@@ -128,6 +131,7 @@ function readChatBody(req, { limit = 131072, parser = text => JSON.parse(text) }
 function createAuthServer(config, { oauthClient, now = Date.now, geminiService, logger, planImport, appStore, mailTransport } = {}) {
   const log = logger || createLogger({ level: config.logLevel });
   const store = appStore || createAppStore(config.appDb, now);
+  const isAdmin = email => { const list = config.adminEmails.length ? config.adminEmails : config.allowedEmails; return list.includes(String(email || '').toLowerCase()); };
   const chat = geminiService || createGeminiService({ env: config.gemini || {}, origin: config.origin, now });
   const importer = planImport || createPlanImport({ anonymizer: createAnonymizer({ url: config.piiUrl }), gemini: chat, log });
   const client = oauthClient || new OAuth2Client({ clientId: config.clientId, clientSecret: config.clientSecret,
@@ -195,7 +199,7 @@ function createAuthServer(config, { oauthClient, now = Date.now, geminiService, 
     if (!session || typeof session.sub !== 'string' || typeof session.email !== 'string' || typeof session.csrf !== 'string' ||
         !Number.isFinite(session.expires) || session.expires <= now()) return null;
     // Accounts with a role in the store (nutritionists, invited patients) pass even when ALLOWED_EMAILS is set.
-    if (config.allowedEmails.length && !config.allowedEmails.includes(session.email.toLowerCase()) && !store.roleOf(session.sub)) return null;
+    if (config.allowedEmails.length && !config.allowedEmails.includes(session.email.toLowerCase()) && !store.roleOf(session.sub) && !isAdmin(session.email)) return null;
     return session;
   }
   function revoke(value) {
@@ -352,7 +356,8 @@ function createAuthServer(config, { oauthClient, now = Date.now, geminiService, 
             }
           }
           if (role === 'patient') store.touchPatient(identity.sub);
-          if (config.allowedEmails.length && !config.allowedEmails.includes(email) && !role) return loginError(res, 'not_allowed');
+          store.recordLogin(identity.sub, email, identity.name);
+          if (config.allowedEmails.length && !config.allowedEmails.includes(email) && !role && !isAdmin(email)) return loginError(res, 'not_allowed');
           revoke(cookies(req)[sessionName]);
           const { value } = issueSession({ sub: identity.sub, email: identity.email,
             name: typeof identity.name === 'string' ? identity.name.slice(0, 200) : identity.email, csrf: random() });
@@ -455,14 +460,28 @@ function createAuthServer(config, { oauthClient, now = Date.now, geminiService, 
         store.touchPatient(session.sub);
         return json(res, 200, { ok: true });
       }
-      // Admin only (ALLOWED_EMAILS): assign the nutritionist role by sub, or by email for the next sign-in.
+      // Admin only: accounts and their status. Never plans or tracking (PO, 2026-12-02).
+      if (route === '/api/admin/users' && req.method === 'GET') {
+        if (!session) return json(res, 401, { error: 'unauthenticated' });
+        if (!isAdmin(session.email)) return json(res, 403, { error: 'forbidden' });
+        const query = String(url.searchParams.get('query') || '').slice(0, 100), role = url.searchParams.get('role') || '';
+        if (!['', 'nutritionist', 'patient', 'none'].includes(role)) return json(res, 422, { error: 'validation' });
+        return json(res, 200, { users: store.listAccounts({ query, role }), grants: store.listGrants(), counts: store.accountCounts() });
+      }
+      // Admin only (ADMIN_EMAILS): assign the nutritionist role by sub, or by email for the next sign-in.
       if (route === '/api/admin/roles' && req.method === 'POST') {
         if (!session) return json(res, 401, { error: 'unauthenticated' });
-        if (!config.allowedEmails.length || !config.allowedEmails.includes(session.email.toLowerCase())) return json(res, 403, { error: 'forbidden' });
+        if (!isAdmin(session.email)) return json(res, 403, { error: 'forbidden' });
         if (badCsrf(req, session)) return json(res, 403, { error: 'forbidden' });
         if (!isJson(req)) return json(res, 415, { error: 'unsupported_media_type' });
         const input = await readChatBody(req, { limit: 8192 });
         const role = input?.role;
+        // role 'none' removes a role (by sub) or cancels a pending grant (by email).
+        if (role === 'none') {
+          if (typeof input.sub === 'string' && /^[a-zA-Z0-9_-]{1,255}$/.test(input.sub)) { store.revokeRole(input.sub); log.info('admin_role_revoked', {}); return json(res, 200, { ok: true }); }
+          if (typeof input.email === 'string' && EMAIL_RE.test(input.email.trim().toLowerCase())) { store.revokeGrant(input.email.trim()); return json(res, 200, { ok: true }); }
+          return json(res, 422, { error: 'validation' });
+        }
         if (!['nutritionist', 'patient'].includes(role)) return json(res, 422, { error: 'validation' });
         if (typeof input.sub === 'string' && /^[a-zA-Z0-9_-]{1,255}$/.test(input.sub)) store.assignRole(input.sub, role);
         else if (typeof input.email === 'string' && EMAIL_RE.test(input.email.trim().toLowerCase())) store.grantRole(input.email.trim(), role);
@@ -509,7 +528,8 @@ function createAuthServer(config, { oauthClient, now = Date.now, geminiService, 
         if (!session) return json(res, 401, { error: 'unauthenticated' });
         return json(res, 200, { sub: session.sub, name: session.name, email: session.email,
           csrf: session.csrf, expiresAt: session.expires, role: store.roleOf(session.sub),
-          admin: !config.allowedEmails.length || config.allowedEmails.includes(session.email.toLowerCase()) });
+          admin: !config.allowedEmails.length || config.allowedEmails.includes(session.email.toLowerCase()),
+          backoffice: isAdmin(session.email) });
       }
       if (route === '/auth/logout' && req.method === 'POST') {
         if (!session) return json(res, 401, { error: 'unauthenticated' });

@@ -16,7 +16,7 @@ test('migrations run once, are recorded, and survive reopening the same file', t
   const first = createAppStore(file);
   const db = first.open();
   const versions = db.prepare('SELECT version FROM schema_migrations ORDER BY version').all().map(r => r.version);
-  assert.deepEqual(versions, [1, 2]);
+  assert.deepEqual(versions, [1, 2, 3]);
   for (const table of ['roles', 'role_grants', 'patients', 'plans', 'plan_tracking']) {
     assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?").get(table), table);
   }
@@ -24,7 +24,7 @@ test('migrations run once, are recorded, and survive reopening the same file', t
   first.close();
   const reopened = createAppStore(file);
   assert.equal(reopened.roleOf('sub-1'), 'nutritionist');
-  assert.equal(reopened.open().prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n, 2);
+  assert.equal(reopened.open().prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n, 3);
   reopened.close();
 });
 

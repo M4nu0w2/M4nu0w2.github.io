@@ -91,6 +91,19 @@ const MIGRATIONS = [
     DROP TABLE plan_tracking;
     ALTER TABLE plan_tracking_new RENAME TO plan_tracking;
     CREATE INDEX plan_tracking_date ON plan_tracking(patient_sub, plan_id, date);
+  `],
+  // Account directory for the admin area (WF-050): who has signed in, with the email and name Google
+  // gave. Filled at every login, so accounts that existed before this migration appear on their
+  // next sign-in. Holds no plan or tracking data.
+  [3, `
+    CREATE TABLE accounts (
+      sub TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      name TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      last_login_at TEXT NOT NULL
+    );
+    CREATE INDEX accounts_email ON accounts(email);
   `]
 ];
 
@@ -144,6 +157,40 @@ function createAppStore(dbPath, now = Date.now) {
       const row = grants.prepare('SELECT role FROM role_grants WHERE email = ?').get(email.toLowerCase());
       if (row) grants.prepare('DELETE FROM role_grants WHERE email = ?').run(email.toLowerCase());
       return row?.role || null;
+    },
+    revokeRole(sub) {
+      return open().prepare('DELETE FROM roles WHERE sub = ?').run(sub).changes > 0;
+    },
+    revokeGrant(email) {
+      return open().prepare('DELETE FROM role_grants WHERE email = ?').run(String(email).toLowerCase()).changes > 0;
+    },
+    listGrants() {
+      return open().prepare('SELECT email, role, created_at FROM role_grants ORDER BY created_at DESC').all()
+        .map(row => ({ email: row.email, role: row.role, createdAt: row.created_at }));
+    },
+    recordLogin(sub, email, name) {
+      const at = iso();
+      open().prepare(`INSERT INTO accounts (sub, email, name, created_at, last_login_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(sub) DO UPDATE SET email = excluded.email, name = excluded.name, last_login_at = excluded.last_login_at`)
+        .run(sub, String(email).toLowerCase(), String(name || email).slice(0, 200), at, at);
+    },
+    // Admin view: account and status only, never plans or tracking. role: 'nutritionist' | 'patient' | 'none' | ''.
+    listAccounts({ query = '', role = '' } = {}) {
+      const like = `%${String(query).trim().toLowerCase().replace(/[\\%_]/g, c => '\\' + c)}%`, text = String(query).trim() ? 1 : 0;
+      return open().prepare(`SELECT a.sub, a.email, a.name, a.created_at, a.last_login_at, r.role,
+          (SELECT COUNT(*) FROM patients p WHERE p.nutritionist_sub = a.sub) AS patients
+        FROM accounts a LEFT JOIN roles r ON r.sub = a.sub
+        WHERE (? = 0 OR lower(a.email) LIKE ? ESCAPE '\\' OR lower(a.name) LIKE ? ESCAPE '\\')
+          AND (? = '' OR COALESCE(r.role, 'none') = ?)
+        ORDER BY a.last_login_at DESC, a.sub LIMIT 200`).all(text, like, like, role, role)
+        .map(row => ({ sub: row.sub, email: row.email, name: row.name, role: row.role || null, patients: row.patients,
+          createdAt: row.created_at, lastLoginAt: row.last_login_at }));
+    },
+    accountCounts() {
+      const rows = open().prepare("SELECT COALESCE(r.role, 'none') AS role, COUNT(*) AS n FROM accounts a LEFT JOIN roles r ON r.sub = a.sub GROUP BY 1").all();
+      const counts = { total: 0, nutritionist: 0, patient: 0, none: 0 };
+      for (const row of rows) { counts[row.role] = row.n; counts.total += row.n; }
+      return counts;
     },
     addPatient(nutritionistSub, { name, email }) {
       const token = crypto.randomBytes(32).toString('base64url');

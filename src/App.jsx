@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { createStore, settingsOf } from './lib/planStore.mjs';
 import { dayAdherence, monthGrid, streakStats, flameFor, FLAME_LEVELS } from './lib/adherence.mjs';
 import { romeDate, weekdayKeyOf, dateForDayKey } from './lib/dates.mjs';
@@ -10,6 +10,7 @@ import { parseDietPdf, extractPdfText, planFromAssistant, getSampleDiet, getFood
 import { shoppingList, exportText, groupByDepartment, buildChecklist } from './lib/shopping.mjs';
 
 const NutritionistPage = React.lazy(() => import('./components/NutritionistPage.jsx'));
+const AdminPage = React.lazy(() => import('./components/AdminPage.jsx'));
 
 const dateLabel = value => new Date(value).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 const todayKey = () => weekdayKeyOf(romeDate());
@@ -34,6 +35,7 @@ function Login() {
 }
 
 function Protected() {
+  const onAdmin = useLocation().pathname.startsWith('/admin');
   const [session, setSession] = useState(null);
   const [locked, setLocked] = useState(true);
   const [logoutError, setLogoutError] = useState('');
@@ -71,7 +73,10 @@ function Protected() {
   }
   const gate = <main className="login-page"><section className="login-card"><p role="status">{logoutError || 'Verifica della sessione…'}</p>{logoutError && <button className="btn secondary" onClick={logout}>Riprova uscita</button>}</section></main>;
   if (!session) return gate;
-  const body = session.role === 'nutritionist'
+  // The admin area is for explicitly authorised admins only; the server checks every call again.
+  const body = onAdmin && session.backoffice
+    ? <React.Suspense fallback={<main className="login-page"><p role="status">Caricamento…</p></main>}><AdminPage session={session} logout={logout} /></React.Suspense>
+    : session.role === 'nutritionist'
     ? <React.Suspense fallback={<main className="login-page"><p role="status">Caricamento dashboard…</p></main>}><NutritionistPage session={session} logout={logout} /></React.Suspense>
     : session.role === 'patient' || session.admin
       ? <Workspace session={session} logout={logout} />
@@ -80,7 +85,7 @@ function Protected() {
 }
 
 function WaitingPage({ session, logout }) {
-  return <main className="login-page"><section className="login-card"><span className="brand">N<span>✦</span> Nutrà</span><p className="eyebrow">ACCESSO NON ANCORA ATTIVO</p><h1>Ci siamo quasi.</h1><p className="muted">L'account {session.email} non è ancora stato attivato. Se il tuo nutrizionista ti ha inviato un link di invito, aprilo con questo account Google. Altrimenti chiedi al tuo nutrizionista di aggiungerti.</p><button className="btn secondary" onClick={logout}>Esci</button></section></main>;
+  return <main className="login-page"><section className="login-card"><span className="brand">N<span>✦</span> Nutrà</span><p className="eyebrow">ACCESSO NON ANCORA ATTIVO</p><h1>Ci siamo quasi.</h1><p className="muted">L'account {session.email} non è ancora stato attivato. Se il tuo nutrizionista ti ha inviato un link di invito, aprilo con questo account Google. Altrimenti chiedi al tuo nutrizionista di aggiungerti.</p>{session.backoffice && <Link className="btn primary" to="/admin">Amministrazione</Link>} <button className="btn secondary" onClick={logout}>Esci</button></section></main>;
 }
 
 function Workspace({ session, logout }) {
@@ -126,7 +131,7 @@ function Workspace({ session, logout }) {
   const settings = settingsOf(archive);
   function beginImport(mode = 'new') { if (!archive) return; setImportMode({ mode, expectedRevision: archive.revision, targetId: active?.id }); }
   function activate(id) { if (mutate(() => store.setActive(id, archive.revision))) navigate(id ? '/' : '/plans'); }
-  return <div className="app-shell"><a className="skip-link" href="#main-content">Vai al contenuto</a><aside className="sidebar"><Link to="/" className="brand">N<span>✦</span> Nutrà</Link><p className="eyebrow">IL TUO BENESSERE</p><nav aria-label="Navigazione principale"><NavLink to="/" end className="nav-link"><span className="nav-icon" aria-hidden="true">◉</span><span className="nav-label">Oggi</span></NavLink><NavLink to="/plans" className="nav-link"><span className="nav-icon" aria-hidden="true">▤</span><span className="nav-label">I miei piani</span><span className="nav-count">{archive?.plans.length || 0}</span></NavLink><NavLink to="/adherence" className="nav-link nav-desktop-only"><span className="nav-icon" aria-hidden="true">▦</span><span className="nav-label">Aderenza</span></NavLink><NavLink to="/chat" className="nav-link"><span className="nav-icon" aria-hidden="true">✧</span><span className="nav-label">Assistente</span></NavLink><NavLink to="/settings" className="nav-link"><span className="nav-icon" aria-hidden="true">⚙</span><span className="nav-label">Settaggi</span></NavLink><button className="nav-link" onClick={() => setCalculator(true)}><span className="nav-icon" aria-hidden="true">⇄</span><span className="nav-label">Calcolatore</span></button></nav><div className="sidebar-bottom"><p className="muted">Piani salvati in questo browser, separati per account.</p></div></aside><div className="workspace"><header className="topbar"><span className="muted">Una buona abitudine alla volta.</span><span className="account-chip" title={session.email}><span className="plan-avatar">{session.name?.slice(0, 1).toUpperCase() || 'N'}</span><span id="account-name">{session.name}</span></span><button className="btn secondary small" onClick={logout}>Esci</button></header><main id="main-content" className="page" tabIndex={-1}>{error && <div className="notice error" role="alert">{error}</div>}{!archive && !error && <p role="status">Caricamento piani…</p>}{archive && <Routes><Route path="/" element={<Dashboard plan={active} saveShopping={value => mutate(() => store.saveShopping(active.id, value))} hasPlans={!!archive.plans.length} beginImport={beginImport} saveTracking={(field, value, date, day) => { if (mutate(() => store.saveTracking(active.id, field, value))) syncTracking(active, field, value, date, day); }} settings={settings} />} /><Route path="/plans" element={<PlansPage archive={archive} beginImport={beginImport} activate={activate} />} /><Route path="/plans/:id" element={<PlanDetail archive={archive} activate={activate} settings={settings} />} /><Route path="/chat" element={<ChatPage session={session} />} /><Route path="/adherence" element={<AdherencePage plan={active} />} />
+  return <div className="app-shell"><a className="skip-link" href="#main-content">Vai al contenuto</a><aside className="sidebar"><Link to="/" className="brand">N<span>✦</span> Nutrà</Link><p className="eyebrow">IL TUO BENESSERE</p><nav aria-label="Navigazione principale"><NavLink to="/" end className="nav-link"><span className="nav-icon" aria-hidden="true">◉</span><span className="nav-label">Oggi</span></NavLink><NavLink to="/plans" className="nav-link"><span className="nav-icon" aria-hidden="true">▤</span><span className="nav-label">I miei piani</span><span className="nav-count">{archive?.plans.length || 0}</span></NavLink><NavLink to="/adherence" className="nav-link nav-desktop-only"><span className="nav-icon" aria-hidden="true">▦</span><span className="nav-label">Aderenza</span></NavLink>{session.backoffice && <NavLink to="/admin" className="nav-link nav-desktop-only"><span className="nav-icon" aria-hidden="true">⚙</span><span className="nav-label">Admin</span></NavLink>}<NavLink to="/chat" className="nav-link"><span className="nav-icon" aria-hidden="true">✧</span><span className="nav-label">Assistente</span></NavLink><NavLink to="/settings" className="nav-link"><span className="nav-icon" aria-hidden="true">⚙</span><span className="nav-label">Settaggi</span></NavLink><button className="nav-link" onClick={() => setCalculator(true)}><span className="nav-icon" aria-hidden="true">⇄</span><span className="nav-label">Calcolatore</span></button></nav><div className="sidebar-bottom"><p className="muted">Piani salvati in questo browser, separati per account.</p></div></aside><div className="workspace"><header className="topbar"><span className="muted">Una buona abitudine alla volta.</span><span className="account-chip" title={session.email}><span className="plan-avatar">{session.name?.slice(0, 1).toUpperCase() || 'N'}</span><span id="account-name">{session.name}</span></span><button className="btn secondary small" onClick={logout}>Esci</button></header><main id="main-content" className="page" tabIndex={-1}>{error && <div className="notice error" role="alert">{error}</div>}{!archive && !error && <p role="status">Caricamento piani…</p>}{archive && <Routes><Route path="/" element={<Dashboard plan={active} saveShopping={value => mutate(() => store.saveShopping(active.id, value))} hasPlans={!!archive.plans.length} beginImport={beginImport} saveTracking={(field, value, date, day) => { if (mutate(() => store.saveTracking(active.id, field, value))) syncTracking(active, field, value, date, day); }} settings={settings} />} /><Route path="/plans" element={<PlansPage archive={archive} beginImport={beginImport} activate={activate} />} /><Route path="/plans/:id" element={<PlanDetail archive={archive} activate={activate} settings={settings} />} /><Route path="/chat" element={<ChatPage session={session} />} /><Route path="/adherence" element={<AdherencePage plan={active} />} />
 <Route path="/settings" element={<SettingsPage settings={settings} save={changes => mutate(() => store.saveSettings(changes))} clear={field => mutate(() => store.clearTracking(field))} />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>}</main></div>{importMode && <ImportDialog operation={importMode} active={active} onClose={() => setImportMode(null)} onSave={(data, sourceName) => { const ok = mutate(() => store.importPlan(data, { ...importMode, sourceName })); if (ok) { setImportMode(null); navigate('/'); } return ok; }} />}{calculator && <Calculator onClose={() => setCalculator(false)} />}</div>;
 }
 
