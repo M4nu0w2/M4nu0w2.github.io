@@ -9,6 +9,10 @@
       oil: typeof saved.oil === 'boolean' ? saved.oil : DEFAULT_SETTINGS.oil,
       units: UNITS.includes(saved.units) ? saved.units : DEFAULT_SETTINGS.units };
   }
+  // Shape check only: the departments are the app's business (src/lib/shopping.mjs).
+  const validChecklist = value => value === null || Boolean(value && Array.isArray(value.days) && Array.isArray(value.items) &&
+    value.items.every(item => typeof item?.key === 'string' && typeof item.text === 'string' && typeof item.dept === 'string') &&
+    typeof value.checked === 'object' && value.checked !== null && !Array.isArray(value.checked));
   function validData(data) {
     return data && typeof data.days === 'object' && data.days !== null &&
       Object.values(data.days).some(day => Array.isArray(day.meals) && day.meals.some(meal => Array.isArray(meal.items) && meal.items.length));
@@ -89,6 +93,16 @@
       plan[field] = copy(value);
       return write(archive);
     }
+    // The saved shopping checklist of a plan (WF-017). It is its own field, apart from the meal checks,
+    // and archives saved before it simply have none.
+    function saveShopping(planId, shopping) {
+      if (!validChecklist(shopping)) throw new Error('Lista della spesa non valida.');
+      const archive = read();
+      const plan = archive.plans.find(p => p.id === planId);
+      if (!plan || archive.activeId !== planId) throw new Error('Il piano attivo è cambiato. Ricarica la pagina.');
+      if (shopping === null) delete plan.shopping; else plan.shopping = copy(shopping);
+      return write(archive);
+    }
     function saveSettings(changes) {
       const archive = read();
       const next = { ...settingsOf(archive), ...changes };
@@ -103,7 +117,7 @@
       archive.plans.forEach(plan => { plan[field] = {}; });
       return write(archive);
     }
-    return { key, read, migrate, importPlan, setActive, saveTracking, saveSettings, clearTracking };
+    return { key, read, migrate, importPlan, setActive, saveTracking, saveShopping, saveSettings, clearTracking };
   }
 
 export { createStore, validData, settingsOf, DEFAULT_SETTINGS };
