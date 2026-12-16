@@ -4,7 +4,7 @@ title: Candidatura del nutrizionista e dashboard amministrativa per approvazione
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
 status: open
-assignee: null
+assignee: manu
 assignment: null
 assignment_mode: flexible
 blocked_by: []
@@ -93,3 +93,29 @@ Le modalità concrete e i permessi restano da decidere.
 ## Coordinamento
 
 - Modello di ricavo e piani a pagamento: [WF-032](WF-032-modello-di-ricavo.md).
+
+## Progress note - 2026-12-15 (prima fetta: admin e ruoli, non committata)
+
+Manu ha scelto di partire da una prima fetta; il ticket resta aperto.
+
+Fatto:
+- `ADMIN_EMAILS`: lista esplicita degli amministratori; vuota non concede nulla.
+  Finché non è impostata vale la regola precedente (una `ALLOWED_EMAILS` non vuota
+  fa da lista admin), per non chiudere fuori i deployment esistenti; gli admin
+  entrano anche se non sono in `ALLOWED_EMAILS`. Il campo `admin` della sessione
+  resta com'era (accesso all'app); il nuovo `backoffice` indica l'admin.
+- Migrazione 3: tabella `accounts` (sub, email, nome, ultimo accesso) riempita a
+  ogni login; senza dati di piani né tracking. Gli account esistenti compaiono al
+  loro prossimo accesso.
+- API admin: `GET /api/admin/users` (ricerca, filtro ruolo, conteggi, autorizzazioni
+  in attesa) e `POST /api/admin/roles` ora anche con `role: 'none'` per togliere il
+  ruolo (per `sub`) o annullare un'autorizzazione (per email). Controllo sul server
+  a ogni chiamata, CSRF sulle modifiche, nessun auto-promovimento.
+- Area `/app/admin` (solo `backoffice`): riepilogo, elenco account con ricerca e
+  filtro, «Rendi nutrizionista», «Togli ruolo» con conferma, autorizzazione per email.
+- Test: `tests/admin.test.cjs`, `tests/admin.e2e.cjs`; 122/122 unitari, 27/27 browser.
+
+Ancora da fare in questo ticket: candidature con stati e approvazione con email,
+sospensione/riattivazione, pagamenti manuali, storico operazioni con autore e data,
+reset password, indicatori, cancellazione/export (WF-030, WF-034). In produzione:
+impostare `ADMIN_EMAILS` su Hermes.
