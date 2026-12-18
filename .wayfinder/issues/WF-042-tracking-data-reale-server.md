@@ -3,7 +3,7 @@ id: WF-042
 title: Tracking per data reale, locale e server
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
-status: open
+status: closed
 assignee: null
 assignment: null
 assignment_mode: flexible
@@ -70,3 +70,39 @@ data** (né in locale né in `plan_tracking`), fuori dal calendario. Nessun
 limite alla modifica dei giorni passati (confermato dal PO il 2026-11-27).
 Limite tecnico della copia locale da verificare qui. Le voci «formato della
 data e fuso» in `Out of scope` sono ora decise in WF-014.
+
+## Implementation comment - 2026-12-07
+
+- **Locale**: la menu-view resta per giorno della settimana (`DayPicker`/tab, come
+  oggi); spunte/acqua/olio passano a chiave **data reale** invece di codice
+  giorno. Nuovi helper in [tracking.mjs](../../src/lib/tracking.mjs):
+  `romeIsoDate` (fuso Europe/Rome, mai quello del dispositivo — correggeva un
+  bug concreto: `todayKey` usava `new Date().getDay()` locale), `weekdayOf`,
+  `dateForWeekday(weekday, referenceIso)` (data reale di un giorno settimana
+  nella settimana lun→dom che contiene `referenceIso`). Nessuna migrazione
+  dell'archivio locale: le vecchie voci restano sotto le chiavi giorno
+  settimana di sempre, semplicemente non più lette — soddisfa "conservate
+  senza attribuzione a una data" senza toccare `planStore.mjs` (agnostico al
+  formato della chiave).
+- **Server**: migrazione v2 in [store.cjs](../../server/store.cjs) — rinomina
+  `plan_tracking` → `plan_tracking_legacy` (congelata, dati intatti) e crea
+  `plan_tracking` nuova con chiave `(patient_sub, plan_id, tracked_date,
+  field)`. `saveTracking`/`trackingFor` validano/usano `tracked_date` ISO
+  (`YYYY-MM-DD`). Nuovo `isoDateFor(now)`, accanto a `dayKeyFor` (resta per il
+  menu). API aggiornate in [app.cjs](../../server/app.cjs): `POST
+  /api/tracking` ora riceve `date` (non più `day`); `/api/nutritionist/patients`
+  e `/api/nutritionist/patients/:id` espongono sia `day` (weekday, per il tab
+  di default e l'etichetta "Oggi") sia `today`/`todayDate` (data reale, per
+  interrogare il tracking); `complianceFor` continua a leggere il menu per
+  weekday.
+- [PatientDetail.jsx](../../src/components/nutritionist/PatientDetail.jsx):
+  i tab restano per weekday, la lettura di `tracking` usa
+  `dateForWeekday(day, detail.today)`.
+- Bug trovato e corretto nel farlo: `App.jsx` calcolava "oggi" col fuso del
+  dispositivo, non quello italiano — violava la decisione WF-014 ("data
+  italiana anche all'estero").
+- Test: `romeIsoDate`/`isoDateFor` a cavallo di mezzanotte con fuso estero
+  (come WF-037 per `dayKeyFor`), migrazione v2 con una riga pre-esistente
+  verificata intatta in `plan_tracking_legacy` e invisibile alla nuova API,
+  upsert/lettura per data reale (due lunedì distinti non si sovrascrivono).
+  `npm test` 107/107, `npm run test:browser` 23/23 (dist ricostruita prima).

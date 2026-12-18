@@ -11,7 +11,7 @@ const { mailConfigFromEnv, createWaitlistMailer } = require('./mailer.cjs');
 const { createLogger, LEVELS } = require('./log.cjs');
 const { createAnonymizer } = require('./anonymizer.cjs');
 const { createPlanImport } = require('./planImport.cjs');
-const { createAppStore, dayKeyFor } = require('./store.cjs');
+const { createAppStore, dayKeyFor, isoDateFor } = require('./store.cjs');
 
 const ROOT = path.join(__dirname, '..', 'dist');
 const APP = '/app';
@@ -20,7 +20,7 @@ const LANDING_CSP = "default-src 'self'; script-src 'self'; style-src 'self' htt
 const LANDING_TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8', '.ico': 'image/x-icon' };
-const APP_ROUTES = new Set(['/login', '/plans', '/chat', '/settings']);
+const APP_ROUTES = new Set(['/login', '/plans', '/calendar', '/chat', '/settings']);
 const isAppRoute = route => APP_ROUTES.has(route) || /^\/plans\/[a-zA-Z0-9_-]+$/.test(route) ||
   route === '/nutritionist' || /^\/nutritionist\/[a-zA-Z0-9_\/-]*$/.test(route);
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'";
@@ -394,10 +394,10 @@ function createAuthServer(config, { oauthClient, now = Date.now, geminiService, 
         const inviteUrl = token => `${config.origin}${APP}/join?token=${token}`;
         if (route === '/api/nutritionist/patients') {
           if (req.method === 'GET') {
-            const today = dayKeyFor(now());
+            const today = dayKeyFor(now()), todayDate = isoDateFor(now());
             return json(res, 200, { day: today, patients: store.listPatients(session.sub).map(p => {
               const plan = store.planForPatient(p.id);
-              const checked = plan && p.googleSub ? store.trackingFor(p.googleSub, plan.id, today)[today]?.checked?.value : null;
+              const checked = plan && p.googleSub ? store.trackingFor(p.googleSub, plan.id, todayDate)[todayDate]?.checked?.value : null;
               return { id: p.id, name: p.name, email: p.email, status: p.googleSub ? 'active' : 'pending',
                 inviteUrl: p.googleSub ? null : inviteUrl(p.inviteToken), lastSeenAt: p.lastSeenAt, createdAt: p.createdAt,
                 planName: plan?.name || null, compliance: plan && p.googleSub ? complianceFor(plan.data, checked, today) : null };
@@ -429,7 +429,7 @@ function createAuthServer(config, { oauthClient, now = Date.now, geminiService, 
         }
         if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return json(res, 405, { error: 'method_not_allowed' }); }
         const plan = store.planForPatient(patient.id);
-        return json(res, 200, { day: dayKeyFor(now()),
+        return json(res, 200, { day: dayKeyFor(now()), today: isoDateFor(now()),
           patient: { id: patient.id, name: patient.name, email: patient.email, status: patient.googleSub ? 'active' : 'pending',
             inviteUrl: patient.googleSub ? null : inviteUrl(patient.inviteToken), lastSeenAt: patient.lastSeenAt, createdAt: patient.createdAt },
           plan, tracking: plan && patient.googleSub ? store.trackingFor(patient.googleSub, plan.id) : {} });
@@ -450,7 +450,7 @@ function createAuthServer(config, { oauthClient, now = Date.now, geminiService, 
         const patient = store.patientBySub(session.sub);
         const plan = patient ? store.planForPatient(patient.id) : null;
         if (!plan || plan.id !== input?.planId) return json(res, 409, { error: 'no_server_plan' });
-        try { store.saveTracking(session.sub, plan.id, input.day, input.field, input.value); }
+        try { store.saveTracking(session.sub, plan.id, input.date, input.field, input.value); }
         catch (error) { return json(res, error.status || 422, { error: error.code || 'invalid_tracking' }); }
         store.touchPatient(session.sub);
         return json(res, 200, { ok: true });

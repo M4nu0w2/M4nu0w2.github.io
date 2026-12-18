@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const { startFixture } = require('./auth-fixture.cjs');
 
 const TODAY = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'][new Date().getDay()];
+// Tracking is keyed by the real Italian date (WF-042), the menu (PLAN.days) still by weekday.
+const TODAY_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const PLAN = { days: { [TODAY]: { dayName: 'Oggi', meals: [
   { name: 'Pranzo', items: [{ name: 'Riso', qty: '80 g' }, { name: 'Pollo', qty: '150 g' }] },
   { name: 'Cena', items: [{ name: 'Pesce', qty: '200 g' }, { name: 'Verdure', qty: '250 g' }] }
@@ -122,22 +124,22 @@ test('plan upload reaches the patient and tracking flows back as compliance', as
   assert.deepEqual(received.plan.data, PLAN);
   assert.deepEqual(received.tracking, {});
   // Tracking: wrong plan id refused, then checks and water are saved.
-  assert.equal((await annaAuth.post('/api/tracking', { planId: 999, day: TODAY, field: 'checked', value: {} })).status, 409);
-  assert.equal((await annaAuth.post('/api/tracking', { planId, day: TODAY, field: 'steps', value: 1 })).status, 422);
-  assert.equal((await annaAuth.post('/api/tracking', { planId, day: TODAY, field: 'checked', value: { '0_0': true, '1_1': true } })).status, 200);
-  assert.equal((await annaAuth.post('/api/tracking', { planId, day: TODAY, field: 'water', value: 5 })).status, 200);
+  assert.equal((await annaAuth.post('/api/tracking', { planId: 999, date: TODAY_DATE, field: 'checked', value: {} })).status, 409);
+  assert.equal((await annaAuth.post('/api/tracking', { planId, date: TODAY_DATE, field: 'steps', value: 1 })).status, 422);
+  assert.equal((await annaAuth.post('/api/tracking', { planId, date: TODAY_DATE, field: 'checked', value: { '0_0': true, '1_1': true } })).status, 200);
+  assert.equal((await annaAuth.post('/api/tracking', { planId, date: TODAY_DATE, field: 'water', value: 5 })).status, 200);
   const noCsrf = await f.request('/api/tracking', { method: 'POST', body: '{}', headers: { Cookie: annaAuth.cookie, 'Content-Type': 'application/json' } });
   assert.equal(noCsrf.status, 403);
   // An account that is not a patient gets no plan and cannot track.
   assert.equal((await (await doc.get('/api/plan')).json()).plan, null);
-  assert.equal((await doc.post('/api/tracking', { planId, day: TODAY, field: 'water', value: 1 })).status, 409);
+  assert.equal((await doc.post('/api/tracking', { planId, date: TODAY_DATE, field: 'water', value: 1 })).status, 409);
   // The nutritionist sees today's compliance in the list and the detail.
   const list = await (await doc.get('/api/nutritionist/patients')).json();
   assert.deepEqual(list.patients[0].compliance, { done: 2, total: 4 });
   assert.equal(list.patients[0].planName, 'piano.pdf');
   const detail = await (await doc.get(`/api/nutritionist/patients/${anna.id}/compliance`)).json();
-  assert.deepEqual(detail.tracking[TODAY].checked.value, { '0_0': true, '1_1': true });
-  assert.equal(detail.tracking[TODAY].water.value, 5);
+  assert.deepEqual(detail.tracking[TODAY_DATE].checked.value, { '0_0': true, '1_1': true });
+  assert.equal(detail.tracking[TODAY_DATE].water.value, 5);
   assert.equal(detail.plan.id, planId);
   // A replacement upload becomes the patient's current plan.
   const second = await (await doc.post(`/api/nutritionist/patients/${anna.id}/plan`, { name: 'piano-v2.pdf', data: PLAN })).json();
@@ -160,11 +162,11 @@ test('compliance counts only the sub-items of a composite dish, never its parent
   const annaAuth = await authed(f, { sub: 'google-anna', email: 'anna@example.test', name: 'Anna' });
   const { plan } = await (await annaAuth.get('/api/plan')).json();
   // Ticking the composite's parent row alone must not count as progress: it weighs 0 of 2, not 1 of 3.
-  await annaAuth.post('/api/tracking', { planId: plan.id, day: TODAY, field: 'checked', value: { '0_0': true } });
+  await annaAuth.post('/api/tracking', { planId: plan.id, date: TODAY_DATE, field: 'checked', value: { '0_0': true } });
   let list = await (await doc.get('/api/nutritionist/patients')).json();
   assert.deepEqual(list.patients[0].compliance, { done: 0, total: 2 });
   // Ticking a sub-item counts it; the parent row never inflates the denominator.
-  await annaAuth.post('/api/tracking', { planId: plan.id, day: TODAY, field: 'checked', value: { '0_0': true, '0_1': true } });
+  await annaAuth.post('/api/tracking', { planId: plan.id, date: TODAY_DATE, field: 'checked', value: { '0_0': true, '0_1': true } });
   list = await (await doc.get('/api/nutritionist/patients')).json();
   assert.deepEqual(list.patients[0].compliance, { done: 1, total: 2 });
 });

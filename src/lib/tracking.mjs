@@ -2,6 +2,29 @@ const OIL_GRAMS_PER_TEASPOON = 4;
 const OIL_STEP_GRAMS = OIL_GRAMS_PER_TEASPOON / 2; // half a teaspoon
 const OIL_MAX_GRAMS = 200;
 
+const WEEK_ORDER = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
+const ROME_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+// "Oggi" is always the Italian calendar day, even for a user travelling abroad (WF-014).
+function romeIsoDate(now = Date.now()) { return ROME_DATE.format(new Date(now)); }
+
+// Mon=0..Sun=6, computed on the plain Y-M-D (no timezone left to reason about at this point).
+function weekdayOf(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return WEEK_ORDER[(new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay() + 6) % 7];
+}
+
+// Real calendar date of a weekday code within the week (Mon-Sun) that contains referenceIso,
+// so tracking can be keyed by date while the menu stays keyed by weekday (WF-042).
+function dateForWeekday(weekday, referenceIso = romeIsoDate()) {
+  const index = WEEK_ORDER.indexOf(weekday);
+  if (index < 0) return referenceIso;
+  const [y, m, d] = referenceIso.split('-').map(Number);
+  const reference = new Date(Date.UTC(y, m - 1, d, 12));
+  reference.setUTCDate(reference.getUTCDate() + index - (reference.getUTCDay() + 6) % 7);
+  return reference.toISOString().slice(0, 10);
+}
+
 const itemKey = (item, mealIndex, itemIndex) => item.id || `${mealIndex}_${itemIndex}`;
 const isOil = item => /^olio\b/i.test(String(item?.name || '').trim());
 
@@ -18,11 +41,11 @@ function gramsOf(qty) {
 // One source of truth: a checked oil row counts its planned grams unless the user
 // recorded an effective quantity. Sub-items of a checked recipe count too; prescribed
 // alternatives never do, because the check does not say which one was eaten.
-function dayOil(plan, day) {
-  const checked = plan?.checked?.[day] || {}, recorded = plan?.oil?.[day] || {};
+function dayOil(plan, weekday, trackedDate = weekday) {
+  const checked = plan?.checked?.[trackedDate] || {}, recorded = plan?.oil?.[trackedDate] || {};
   const rows = {};
   let planned = 0, consumed = 0;
-  (plan?.data?.days?.[day]?.meals || []).forEach((meal, mi) => {
+  (plan?.data?.days?.[weekday]?.meals || []).forEach((meal, mi) => {
     let parentKey = null;
     meal.items.forEach((item, ii) => {
       const key = itemKey(item, mi, ii);
@@ -37,6 +60,21 @@ function dayOil(plan, day) {
     });
   });
   return { planned, consumed, rows };
+}
+
+// Compliance for one real calendar date (WF-015), same rule as the "Progressi del giorno"
+// counter in Oggi: the menu comes from that date's weekday, the ticks from the date itself.
+// null means there is no menu for that weekday at all (not the same as a genuine 0%).
+function complianceForDate(plan, isoDate) {
+  const weekday = weekdayOf(isoDate);
+  const meals = plan?.data?.days?.[weekday]?.meals || [];
+  let total = 0, done = 0;
+  meals.forEach((meal, mi) => meal.items.forEach((item, ii) => {
+    if (!isCountedItem(item, ii, meal.items)) return;
+    total++;
+    if (plan?.checked?.[isoDate]?.[itemKey(item, mi, ii)]) done++;
+  }));
+  return total ? { done, total } : null;
 }
 
 function stepOil(grams, direction) {
@@ -75,4 +113,4 @@ function waterGoalMl(day) {
   return null;
 }
 
-export { itemKey, isOil, isCountedItem, gramsOf, dayOil, stepOil, formatOil, displayQty, waterGoalMl, OIL_GRAMS_PER_TEASPOON, OIL_STEP_GRAMS };
+export { itemKey, isOil, isCountedItem, gramsOf, dayOil, stepOil, formatOil, displayQty, waterGoalMl, romeIsoDate, weekdayOf, dateForWeekday, complianceForDate, OIL_GRAMS_PER_TEASPOON, OIL_STEP_GRAMS };

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNutriApi, useLoader } from './api.mjs';
 import { CopyInvite } from './CopyInvite.jsx';
 import { PlanUpload } from './PlanUpload.jsx';
-import { isCountedItem, displayQty, dayOil, formatOil } from '../../lib/tracking.mjs';
+import { isCountedItem, displayQty, dayOil, formatOil, dateForWeekday } from '../../lib/tracking.mjs';
 import { dayTabKeyDown } from '../../lib/tabs.mjs';
 import { getFoodChoices } from '../../lib/dietEngine.mjs';
 // Units are not part of the patient's row yet (settings stay client-side); the nutritionist
@@ -22,9 +22,12 @@ function PatientDetail({ patient, csrf, refreshList }) {
   if (error) return <div className="nutri-detail"><p className="notice error" role="alert">{error}</p><button className="btn secondary small" onClick={load}>Riprova</button></div>;
   if (!detail) return <div className="nutri-detail"><p role="status">Caricamento…</p></div>;
   const { plan, tracking } = detail;
-  const checked = day && tracking[day]?.checked?.value || {};
-  const water = day && tracking[day]?.water?.value || 0;
-  const oilRecorded = day && tracking[day]?.oil?.value || {};
+  // The tabs pick a weekday (the menu template); tracking is stored by real calendar
+  // date, so look up the date that weekday falls on this week (WF-042).
+  const trackedDate = day && dateForWeekday(day, detail.today);
+  const checked = trackedDate && tracking[trackedDate]?.checked?.value || {};
+  const water = trackedDate && tracking[trackedDate]?.water?.value || 0;
+  const oilRecorded = trackedDate && tracking[trackedDate]?.oil?.value || {};
   const oil = day ? dayOil({ data: plan?.data, checked: { [day]: checked }, oil: { [day]: oilRecorded } }, day) : null;
   const warnings = plan?.data?.metadata?.quality?.warnings || [];
   return <div className="nutri-detail">

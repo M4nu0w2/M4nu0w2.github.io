@@ -83,6 +83,10 @@ come checklist e per reparto, app installabile.
 
 ## Decisions so far
 
+- [Calendario aderenza](.wayfinder/issues/WF-015-calendario-aderenza.md): vista mensile del solo piano attivo, percentuale per giorno (0% se spunte mancanti, "—" se quel giorno della settimana non ha un menu nel piano); piani inattivi non mostrati. Implementato.
+
+- [Tracking per data reale, locale e server](.wayfinder/issues/WF-042-tracking-data-reale-server.md): spunte/acqua/olio ora per data italiana reale (lun→dom), non per codice giorno settimana — la menu-view resta per weekday. Server: `plan_tracking` vecchia rinominata `plan_tracking_legacy` e congelata, nuova tabella con chiave `tracked_date`. Corretto anche un bug: "oggi" lato client usava il fuso del dispositivo, non quello italiano. Implementato.
+
 - [Lista della spesa per reparto](.wayfinder/issues/WF-018-spesa-reparti.md): mappa statica di parole chiave, reparti Frutta e verdura/Carne e pesce/Latticini e uova/Dispensa/Alternative/Altro in quest'ordine, sia in app sia nell'export testuale. Implementato.
 
 - [Lista della spesa come checklist](.wayfinder/issues/WF-017-spesa-checklist.md): una lista per piano (gratis), spuntabile voce per voce, giorni e spunte persistiti e azzerabili per riuso. Implementato.

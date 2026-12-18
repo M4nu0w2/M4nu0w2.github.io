@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createStore, settingsOf } = require('../src/lib/planStore.mjs');
-const { dayOil, stepOil, formatOil, displayQty, waterGoalMl } = require('../src/lib/tracking.mjs');
+const { dayOil, stepOil, formatOil, displayQty, waterGoalMl, complianceForDate } = require('../src/lib/tracking.mjs');
 
 const diet = name => ({ days: { lun: { meals: [{ items: [{ name, qty: '100 g' }] }] } } });
 function storage() {
@@ -72,6 +72,16 @@ test('oil counts checked rows and checked recipes once, never alternatives or ot
   assert.equal(dayOil(oilPlan({ recipe: true, oil2: true }), 'lun').consumed, 4);
   assert.equal(dayOil(oilPlan({ oil1: true, butter: true, tuna: true }, { oil1: 6 }), 'lun').consumed, 6);
   assert.equal(dayOil(oilPlan({}, { oil1: 6 }), 'lun').consumed, 0);
+});
+
+test('compliance for a real date reads the menu by weekday but the ticks by date (WF-015)', () => {
+  const plan = { data: { days: { lun: { meals: [{ items: [{ id: 'a', name: 'Pane' }, { id: 'b', name: 'Latte' }] }] } } },
+    checked: { '2026-11-09': { a: true } } }; // 2026-11-09 is a Monday
+  assert.deepEqual(complianceForDate(plan, '2026-11-09'), { done: 1, total: 2 });
+  // A different Monday (same weekday, different date) has its own, independent ticks.
+  assert.deepEqual(complianceForDate(plan, '2026-11-16'), { done: 0, total: 2 });
+  // Tuesday has no menu at all in this plan: no menu, not a genuine 0%.
+  assert.equal(complianceForDate(plan, '2026-11-10'), null);
 });
 
 test('oil steps by half a teaspoon and formats in PDF units or grams', () => {

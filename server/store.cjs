@@ -18,6 +18,10 @@ function validPlanData(data) {
 const ROME_WEEKDAY = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', weekday: 'short' });
 const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 const dayKeyFor = now => DAY_KEYS[WEEKDAY_INDEX[ROME_WEEKDAY.format(new Date(now))]];
+// Tracking (checked/water/oil) is keyed by this real calendar date, not by weekday, so next
+// Monday does not reuse last Monday's ticks (WF-042). The menu itself stays keyed by weekday.
+const ROME_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' });
+const isoDateFor = now => ROME_DATE.format(new Date(now));
 
 // Versioned migrations: each entry runs once, inside a transaction, recorded in schema_migrations.
 const MIGRATIONS = [
@@ -60,6 +64,22 @@ const MIGRATIONS = [
       value_json TEXT NOT NULL,
       updated_at TEXT NOT NULL,
       PRIMARY KEY (patient_sub, plan_id, day, field)
+    );
+  `],
+  // WF-042: the PO confirmed tracking by real calendar date, locale e server. The old table was
+  // keyed by weekday ('lun'…), so a row could not distinguish two Mondays: renamed and frozen as
+  // history (kept, never read or written again) instead of migrated, exactly as the PO decided
+  // for the undated local history ("restano conservate senza attribuzione a una data").
+  [2, `
+    ALTER TABLE plan_tracking RENAME TO plan_tracking_legacy;
+    CREATE TABLE plan_tracking (
+      patient_sub TEXT NOT NULL,
+      plan_id INTEGER NOT NULL REFERENCES plans(id),
+      tracked_date TEXT NOT NULL,
+      field TEXT NOT NULL CHECK (field IN ('checked', 'water', 'oil')),
+      value_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (patient_sub, plan_id, tracked_date, field)
     );
   `]
 ];
@@ -155,23 +175,23 @@ function createAppStore(dbPath, now = Date.now) {
       const row = open().prepare('SELECT * FROM plans WHERE patient_id = ? ORDER BY id DESC LIMIT 1').get(patientId);
       return row ? { id: row.id, name: row.name, data: JSON.parse(row.data_json), createdAt: row.created_at } : null;
     },
-    saveTracking(patientSub, planId, day, field, value) {
+    saveTracking(patientSub, planId, trackedDate, field, value) {
       if (!TRACKING_FIELDS.includes(field)) throw Object.assign(new Error('invalid_field'), { status: 422, code: 'invalid_field' });
-      if (typeof day !== 'string' || !/^[a-z0-9_-]{1,20}$/i.test(day)) throw Object.assign(new Error('invalid_day'), { status: 422, code: 'invalid_day' });
+      if (typeof trackedDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(trackedDate)) throw Object.assign(new Error('invalid_date'), { status: 422, code: 'invalid_date' });
       const json = JSON.stringify(value === undefined ? null : value);
       if (json.length > 65536) throw Object.assign(new Error('payload_too_large'), { status: 413, code: 'payload_too_large' });
-      open().prepare(`INSERT INTO plan_tracking (patient_sub, plan_id, day, field, value_json, updated_at) VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(patient_sub, plan_id, day, field) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`)
-        .run(patientSub, planId, day, field, json, iso());
+      open().prepare(`INSERT INTO plan_tracking (patient_sub, plan_id, tracked_date, field, value_json, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(patient_sub, plan_id, tracked_date, field) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`)
+        .run(patientSub, planId, trackedDate, field, json, iso());
     },
-    trackingFor(patientSub, planId, day) {
-      const rows = day
-        ? open().prepare('SELECT day, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ? AND day = ?').all(patientSub, planId, day)
-        : open().prepare('SELECT day, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ?').all(patientSub, planId);
+    trackingFor(patientSub, planId, trackedDate) {
+      const rows = trackedDate
+        ? open().prepare('SELECT tracked_date, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ? AND tracked_date = ?').all(patientSub, planId, trackedDate)
+        : open().prepare('SELECT tracked_date, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ?').all(patientSub, planId);
       const tracking = {};
       for (const row of rows) {
-        tracking[row.day] ||= {};
-        try { tracking[row.day][row.field] = { value: JSON.parse(row.value_json), updatedAt: row.updated_at }; } catch { /* skip unreadable row */ }
+        tracking[row.tracked_date] ||= {};
+        try { tracking[row.tracked_date][row.field] = { value: JSON.parse(row.value_json), updatedAt: row.updated_at }; } catch { /* skip unreadable row */ }
       }
       return tracking;
     },
@@ -179,4 +199,4 @@ function createAppStore(dbPath, now = Date.now) {
   };
 }
 
-module.exports = { createAppStore, validPlanData, dayKeyFor, ROLES, TRACKING_FIELDS };
+module.exports = { createAppStore, validPlanData, dayKeyFor, isoDateFor, ROLES, TRACKING_FIELDS, MIGRATIONS };

@@ -91,6 +91,8 @@ dopo la chiusura di WF-001, WF-002 e [WF-030](WF-030-conservazione-dati-lato-ser
 
 Nota: i nomi nel contenuto del piano (PDF con nome del paziente) non sono
 filtrati da questa decisione; filtro a monte in
-[WF-035](WF-035-anonimizzazione-rizzo-pii.md) (Rizzo-PII), ancora aperto.
+[WF-035](WF-035-anonimizzazione-rizzo-pii.md) (Rizzo-PII), chiuso il
+2026-11-26 — ma solo per il ripiego Gemini (WF-021): il flusso normale di
+import resta nel browser, nessun filtro necessario lì.
 Sblocca [WF-004](WF-004-credenziali.md) e [WF-026](WF-026-persistenza-migrazioni-backup.md).
 

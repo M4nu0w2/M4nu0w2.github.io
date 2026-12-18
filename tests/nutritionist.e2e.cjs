@@ -111,6 +111,8 @@ test('patient detail shows alternatives, converted units, import warnings and oi
   const anna = await (await asDoc('/api/nutritionist/patients', { name: 'Anna Bruni', email: 'annab@example.test' })).json();
 
   const TODAY = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'][new Date().getDay()];
+  // Tracking is keyed by the real Italian date (WF-042); the menu (PLAN.days) stays by weekday.
+  const TODAY_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const PLAN = { metadata: { quality: { warnings: ['Abbiamo letto 1 giorni su 7: controlla che il piano sia completo.'] } },
     days: { [TODAY]: { dayName: 'Oggi', meals: [
       { name: 'Pranzo', items: [
@@ -125,7 +127,7 @@ test('patient detail shows alternatives, converted units, import warnings and oi
   f.setIdentity({ sub: 'google-annab', email: 'annab@example.test', name: 'Anna' });
   const annaLogin = await f.login();
   const annaSession = await (await f.request('/api/session', { headers: { Cookie: annaLogin.cookie } })).json();
-  await f.request('/api/tracking', { method: 'POST', body: JSON.stringify({ planId: upload.planId, day: TODAY, field: 'checked', value: { '0_2': true } }),
+  await f.request('/api/tracking', { method: 'POST', body: JSON.stringify({ planId: upload.planId, date: TODAY_DATE, field: 'checked', value: { '0_2': true } }),
     headers: { Cookie: annaLogin.cookie, Origin: f.config.origin, 'X-CSRF-Token': annaSession.csrf, 'Content-Type': 'application/json' } });
 
   const docContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });

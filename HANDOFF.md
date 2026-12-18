@@ -1,5 +1,75 @@
 # HANDOFF — NutriPro
 
+## WF-015 implementato: calendario aderenza - 2026-12-08
+
+Stato corrente; prevale sulla sezione sotto per il calendario.
+
+- **WF-015 chiuso**: nuova voce "Calendario" (`/calendar`), vista mensile per
+  il solo piano attivo (il PO ha scelto di non mostrare gli inattivi),
+  percentuale per giorno. Giorno con menu ma senza spunte: 0% genuino
+  (deciso dal PO); giorno della settimana senza menu nel piano: "—", non uno
+  0% — distinzione esplicita. Dettagli nel ticket
+  [WF-015](.wayfinder/issues/WF-015-calendario-aderenza.md).
+- **Codice**: `complianceForDate` nuovo in
+  [src/lib/tracking.mjs](src/lib/tracking.mjs), riusa `weekdayOf`/i dati per
+  data reale introdotti da WF-042. UI e CSS in
+  [src/App.jsx](src/App.jsx)/[src/styles.css](src/styles.css); bottom-nav
+  mobile passata da 5 a 6 voci. Rotta aggiunta a `APP_ROUTES` in
+  [server/app.cjs](server/app.cjs).
+- **Test**: `npm test` 108/108; `npm run test:browser` 24/24 (dist
+  ricostruita prima).
+- **Git**: non ancora committato né pushato (si aggiunge a WF-012, WF-017,
+  WF-018, WF-042, già in coda).
+
+### Next Steps
+
+1. Review del PO, poi commit/push (cinque ticket ora in coda: WF-012,
+   WF-017, WF-018, WF-042, WF-015).
+2. Prossimo ticket dalla frontiera scelta con Manu: WF-019, WF-022, WF-041,
+   WF-051 (WF-016 streak/badge si sblocca ora che WF-015 è chiuso, ma non è
+   nell'elenco scelto per questa sessione). WF-010 e la sua catena (WF-013,
+   WF-021) restano volutamente non toccati su richiesta del PO.
+
+## WF-042 implementato: tracking per data reale, locale e server - 2026-12-07
+
+Stato corrente; prevale sulle sezioni sotto per il tracking (checked/acqua/olio).
+
+- **WF-042 chiuso**: spunte/acqua/olio ora per **data italiana reale**
+  (lun→dom), non più per codice giorno settimana — altrimenti il lunedì
+  successivo riusava le spunte del lunedì precedente (il bug che WF-014
+  aveva diagnosticato). La vista menu resta per giorno settimana (tab/
+  DayPicker, invariati); solo il tracking cambia chiave. Dettagli nel ticket
+  [WF-042](.wayfinder/issues/WF-042-tracking-data-reale-server.md).
+- **Bug corretto nel farlo**: `App.jsx` calcolava "oggi" col fuso del
+  dispositivo (`new Date().getDay()`), non quello italiano — violava la
+  decisione WF-014 ("data italiana anche all'estero").
+- **Locale**: nessuna migrazione dell'archivio — le vecchie voci restano
+  sotto le chiavi giorno settimana di sempre, semplicemente non più lette
+  (`planStore.mjs` è agnostico al formato della chiave, nessuna modifica
+  lì). Nuovi helper `romeIsoDate`/`weekdayOf`/`dateForWeekday` in
+  [src/lib/tracking.mjs](src/lib/tracking.mjs).
+- **Server**: migrazione v2 in [server/store.cjs](server/store.cjs) —
+  `plan_tracking` rinominata `plan_tracking_legacy` (congelata, dati
+  intatti), nuova tabella con chiave `tracked_date` (ISO). `POST
+  /api/tracking` riceve ora `date`, non più `day`. Dashboard nutrizionista
+  ([PatientDetail.jsx](src/components/nutritionist/PatientDetail.jsx))
+  aggiornata di conseguenza.
+- **Test**: `npm test` 107/107; `npm run test:browser` 23/23 (dist
+  ricostruita prima — vedi nota d'ambiente nella sezione WF-018 sotto,
+  resta valida).
+- **Git**: non ancora committato né pushato (si aggiunge a WF-012, WF-017,
+  WF-018, già in coda per lo stesso motivo).
+
+### Next Steps
+
+1. Review del PO, poi commit/push (quattro ticket ora in coda: WF-012,
+   WF-017, WF-018, WF-042).
+2. Prossimo ticket dalla frontiera scelta con Manu: WF-015 (calendario
+   aderenza — ora sbloccato per i dati da WF-042; restano da annotare le sue
+   "Open questions for PO" prima di implementare), poi WF-019, WF-022,
+   WF-041, WF-051. WF-010 e la sua catena (WF-013, WF-021) restano
+   volutamente non toccati su richiesta del PO.
+
 ## WF-018 implementato: lista della spesa per reparto - 2026-12-06
 
 Stato corrente; prevale sulla sezione sotto per WF-018. Leggere anche la
