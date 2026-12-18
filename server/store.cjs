@@ -18,10 +18,17 @@ function validPlanData(data) {
 const ROME_WEEKDAY = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', weekday: 'short' });
 const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 const dayKeyFor = now => DAY_KEYS[WEEKDAY_INDEX[ROME_WEEKDAY.format(new Date(now))]];
-// Tracking (checked/water/oil) is keyed by this real calendar date, not by weekday, so next
-// Monday does not reuse last Monday's ticks (WF-042). The menu itself stays keyed by weekday.
+// Tracking is keyed by the Italian calendar date (WF-014/WF-042). Same rule as src/lib/dates.mjs,
+// which the server image does not ship; tests/store.test.cjs keeps the two in step.
 const ROME_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' });
-const isoDateFor = now => ROME_DATE.format(new Date(now));
+const romeDate = now => ROME_DATE.format(new Date(now));
+function validDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+  if (!match) return false;
+  const [year, month, day] = match.slice(1).map(Number), check = new Date(Date.UTC(year, month - 1, day));
+  return check.getUTCFullYear() === year && check.getUTCMonth() === month - 1 && check.getUTCDate() === day;
+}
+const MAX_DAYS_AHEAD = 7, MIN_DATE = '2020-01-01';
 
 // Versioned migrations: each entry runs once, inside a transaction, recorded in schema_migrations.
 const MIGRATIONS = [
@@ -66,21 +73,37 @@ const MIGRATIONS = [
       PRIMARY KEY (patient_sub, plan_id, day, field)
     );
   `],
-  // WF-042: the PO confirmed tracking by real calendar date, locale e server. The old table was
-  // keyed by weekday ('lun'…), so a row could not distinguish two Mondays: renamed and frozen as
-  // history (kept, never read or written again) instead of migrated, exactly as the PO decided
-  // for the undated local history ("restano conservate senza attribuzione a una data").
+  // Real-date tracking. Rows written before this migration only know the weekday: they keep
+  // date = '' and are conserved without attribution to any calendar date (WF-014).
   [2, `
-    ALTER TABLE plan_tracking RENAME TO plan_tracking_legacy;
-    CREATE TABLE plan_tracking (
+    CREATE TABLE plan_tracking_new (
       patient_sub TEXT NOT NULL,
       plan_id INTEGER NOT NULL REFERENCES plans(id),
-      tracked_date TEXT NOT NULL,
+      date TEXT NOT NULL DEFAULT '',
+      day TEXT NOT NULL,
       field TEXT NOT NULL CHECK (field IN ('checked', 'water', 'oil')),
       value_json TEXT NOT NULL,
       updated_at TEXT NOT NULL,
-      PRIMARY KEY (patient_sub, plan_id, tracked_date, field)
+      PRIMARY KEY (patient_sub, plan_id, date, day, field)
     );
+    INSERT INTO plan_tracking_new (patient_sub, plan_id, date, day, field, value_json, updated_at)
+      SELECT patient_sub, plan_id, '', day, field, value_json, updated_at FROM plan_tracking;
+    DROP TABLE plan_tracking;
+    ALTER TABLE plan_tracking_new RENAME TO plan_tracking;
+    CREATE INDEX plan_tracking_date ON plan_tracking(patient_sub, plan_id, date);
+  `],
+  // Account directory for the admin area (WF-050): who has signed in, with the email and name Google
+  // gave. Filled at every login, so accounts that existed before this migration appear on their
+  // next sign-in. Holds no plan or tracking data.
+  [3, `
+    CREATE TABLE accounts (
+      sub TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      name TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      last_login_at TEXT NOT NULL
+    );
+    CREATE INDEX accounts_email ON accounts(email);
   `]
 ];
 
@@ -135,6 +158,40 @@ function createAppStore(dbPath, now = Date.now) {
       if (row) grants.prepare('DELETE FROM role_grants WHERE email = ?').run(email.toLowerCase());
       return row?.role || null;
     },
+    revokeRole(sub) {
+      return open().prepare('DELETE FROM roles WHERE sub = ?').run(sub).changes > 0;
+    },
+    revokeGrant(email) {
+      return open().prepare('DELETE FROM role_grants WHERE email = ?').run(String(email).toLowerCase()).changes > 0;
+    },
+    listGrants() {
+      return open().prepare('SELECT email, role, created_at FROM role_grants ORDER BY created_at DESC').all()
+        .map(row => ({ email: row.email, role: row.role, createdAt: row.created_at }));
+    },
+    recordLogin(sub, email, name) {
+      const at = iso();
+      open().prepare(`INSERT INTO accounts (sub, email, name, created_at, last_login_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(sub) DO UPDATE SET email = excluded.email, name = excluded.name, last_login_at = excluded.last_login_at`)
+        .run(sub, String(email).toLowerCase(), String(name || email).slice(0, 200), at, at);
+    },
+    // Admin view: account and status only, never plans or tracking. role: 'nutritionist' | 'patient' | 'none' | ''.
+    listAccounts({ query = '', role = '' } = {}) {
+      const like = `%${String(query).trim().toLowerCase().replace(/[\\%_]/g, c => '\\' + c)}%`, text = String(query).trim() ? 1 : 0;
+      return open().prepare(`SELECT a.sub, a.email, a.name, a.created_at, a.last_login_at, r.role,
+          (SELECT COUNT(*) FROM patients p WHERE p.nutritionist_sub = a.sub) AS patients
+        FROM accounts a LEFT JOIN roles r ON r.sub = a.sub
+        WHERE (? = 0 OR lower(a.email) LIKE ? ESCAPE '\\' OR lower(a.name) LIKE ? ESCAPE '\\')
+          AND (? = '' OR COALESCE(r.role, 'none') = ?)
+        ORDER BY a.last_login_at DESC, a.sub LIMIT 200`).all(text, like, like, role, role)
+        .map(row => ({ sub: row.sub, email: row.email, name: row.name, role: row.role || null, patients: row.patients,
+          createdAt: row.created_at, lastLoginAt: row.last_login_at }));
+    },
+    accountCounts() {
+      const rows = open().prepare("SELECT COALESCE(r.role, 'none') AS role, COUNT(*) AS n FROM accounts a LEFT JOIN roles r ON r.sub = a.sub GROUP BY 1").all();
+      const counts = { total: 0, nutritionist: 0, patient: 0, none: 0 };
+      for (const row of rows) { counts[row.role] = row.n; counts.total += row.n; }
+      return counts;
+    },
     addPatient(nutritionistSub, { name, email }) {
       const token = crypto.randomBytes(32).toString('base64url');
       const result = open().prepare('INSERT INTO patients (nutritionist_sub, email, name, invite_token, invite_sent_at, created_at) VALUES (?, ?, ?, ?, ?, ?)')
@@ -175,23 +232,29 @@ function createAppStore(dbPath, now = Date.now) {
       const row = open().prepare('SELECT * FROM plans WHERE patient_id = ? ORDER BY id DESC LIMIT 1').get(patientId);
       return row ? { id: row.id, name: row.name, data: JSON.parse(row.data_json), createdAt: row.created_at } : null;
     },
-    saveTracking(patientSub, planId, trackedDate, field, value) {
+    // `date` is the Italian calendar day (YYYY-MM-DD) the ticks belong to; `day` is the plan's menu day.
+    saveTracking(patientSub, planId, day, field, value, date) {
       if (!TRACKING_FIELDS.includes(field)) throw Object.assign(new Error('invalid_field'), { status: 422, code: 'invalid_field' });
-      if (typeof trackedDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(trackedDate)) throw Object.assign(new Error('invalid_date'), { status: 422, code: 'invalid_date' });
+      if (typeof day !== 'string' || !/^[a-z0-9_-]{1,20}$/i.test(day)) throw Object.assign(new Error('invalid_day'), { status: 422, code: 'invalid_day' });
+      if (!validDate(date)) throw Object.assign(new Error('invalid_date'), { status: 422, code: 'invalid_date' });
+      const latest = new Date(Date.parse(`${romeDate(now())}T00:00:00Z`) + MAX_DAYS_AHEAD * 86400000).toISOString().slice(0, 10);
+      if (date < MIN_DATE || date > latest) throw Object.assign(new Error('date_out_of_range'), { status: 422, code: 'date_out_of_range' });
       const json = JSON.stringify(value === undefined ? null : value);
       if (json.length > 65536) throw Object.assign(new Error('payload_too_large'), { status: 413, code: 'payload_too_large' });
-      open().prepare(`INSERT INTO plan_tracking (patient_sub, plan_id, tracked_date, field, value_json, updated_at) VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(patient_sub, plan_id, tracked_date, field) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`)
-        .run(patientSub, planId, trackedDate, field, json, iso());
+      open().prepare(`INSERT INTO plan_tracking (patient_sub, plan_id, date, day, field, value_json, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(patient_sub, plan_id, date, day, field) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`)
+        .run(patientSub, planId, date, day, field, json, iso());
     },
-    trackingFor(patientSub, planId, trackedDate) {
-      const rows = trackedDate
-        ? open().prepare('SELECT tracked_date, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ? AND tracked_date = ?').all(patientSub, planId, trackedDate)
-        : open().prepare('SELECT tracked_date, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ?').all(patientSub, planId);
+    // Dated rows only, grouped by date. Rows without a date (recorded per weekday before WF-042)
+    // stay in the database but are never attributed to a calendar date.
+    trackingFor(patientSub, planId, date) {
+      const rows = date
+        ? open().prepare("SELECT date, day, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ? AND date = ?").all(patientSub, planId, date)
+        : open().prepare("SELECT date, day, field, value_json, updated_at FROM plan_tracking WHERE patient_sub = ? AND plan_id = ? AND date <> ''").all(patientSub, planId);
       const tracking = {};
       for (const row of rows) {
-        tracking[row.tracked_date] ||= {};
-        try { tracking[row.tracked_date][row.field] = { value: JSON.parse(row.value_json), updatedAt: row.updated_at }; } catch { /* skip unreadable row */ }
+        tracking[row.date] ||= {};
+        try { tracking[row.date][row.field] = { value: JSON.parse(row.value_json), day: row.day, updatedAt: row.updated_at }; } catch { /* skip unreadable row */ }
       }
       return tracking;
     },
@@ -199,4 +262,4 @@ function createAppStore(dbPath, now = Date.now) {
   };
 }
 
-module.exports = { createAppStore, validPlanData, dayKeyFor, isoDateFor, ROLES, TRACKING_FIELDS, MIGRATIONS };
+module.exports = { createAppStore, validPlanData, dayKeyFor, romeDate, ROLES, TRACKING_FIELDS };

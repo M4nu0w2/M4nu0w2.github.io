@@ -3,7 +3,7 @@ id: WF-041
 title: Ridurre il peso di public/icon-512.png
 parent: WF-MAP-001
 labels: [wayfinder:task]
-status: open
+status: closed
 assignee: null
 assignment: null
 assignment_mode: flexible
@@ -48,3 +48,10 @@ separato.
 Il PO ha deciso in [WF-019](WF-019-pwa-installabile.md) di sostituire
 `icon-512.png` con un ritaglio provvisorio dell'emblema, in PNG reale sotto
 100 KB: questo ticket si chiude con l'implementazione di WF-019.
+
+## Resolution comment
+
+2026-12-15 — fatto con l'implementazione di [WF-019](WF-019-pwa-installabile.md):
+`public/icon-512.png` è ora un PNG reale da 52 KB (era una JPEG da 545 KiB con
+estensione .png), manifest valido, nessun service worker. Verificato da
+`tests/pwa.test.cjs`.

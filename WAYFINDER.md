@@ -83,14 +83,6 @@ come checklist e per reparto, app installabile.
 
 ## Decisions so far
 
-- [Calendario aderenza](.wayfinder/issues/WF-015-calendario-aderenza.md): vista mensile del solo piano attivo, percentuale per giorno (0% se spunte mancanti, "—" se quel giorno della settimana non ha un menu nel piano); piani inattivi non mostrati. Implementato.
-
-- [Tracking per data reale, locale e server](.wayfinder/issues/WF-042-tracking-data-reale-server.md): spunte/acqua/olio ora per data italiana reale (lun→dom), non per codice giorno settimana — la menu-view resta per weekday. Server: `plan_tracking` vecchia rinominata `plan_tracking_legacy` e congelata, nuova tabella con chiave `tracked_date`. Corretto anche un bug: "oggi" lato client usava il fuso del dispositivo, non quello italiano. Implementato.
-
-- [Lista della spesa per reparto](.wayfinder/issues/WF-018-spesa-reparti.md): mappa statica di parole chiave, reparti Frutta e verdura/Carne e pesce/Latticini e uova/Dispensa/Alternative/Altro in quest'ordine, sia in app sia nell'export testuale. Implementato.
-
-- [Lista della spesa come checklist](.wayfinder/issues/WF-017-spesa-checklist.md): una lista per piano (gratis), spuntabile voce per voce, giorni e spunte persistiti e azzerabili per riuso. Implementato.
-
 - [Obiettivo acqua](.wayfinder/issues/WF-012-obiettivo-acqua.md): l'obiettivo giornaliero viene dal piano quando il PDF lo indica, altrimenti 2,4 L; nessun obiettivo personale del paziente. Implementato.
 
 - [Modello di ricavo](.wayfinder/issues/WF-032-modello-di-ricavo.md): piani mensili e annuali configurabili, tagli professionali e beta pubblica gratuita; implementazione in WF-054.
@@ -98,6 +90,14 @@ come checklist e per reparto, app installabile.
 - [Template di dieta](.wayfinder/issues/WF-047-template-dieta-riutilizzabili.md): modelli generici, assegnati come copie indipendenti; implementazione in WF-053.
 
 - [Editor del piano](.wayfinder/issues/WF-045-editor-piano-app.md): modifica diretta con nuova versione e storico conservato; implementazione in WF-052.
+
+- [Implementare il calendario aderenza](.wayfinder/issues/WF-015-calendario-aderenza.md) e [streak e badge](.wayfinder/issues/WF-016-streak-badge.md): pagina «Aderenza» per il piano attivo, 100% degli alimenti per giorno rispettato, giorno senza dati = nessun dato e interrompe la serie, fiamma che cresce con la serie; implementato localmente (117/117 unitari, 25/25 browser), non verificato su dispositivo.
+
+- [Checklist della spesa](.wayfinder/issues/WF-017-spesa-checklist.md) e [reparti](.wayfinder/issues/WF-018-spesa-reparti.md): lista per reparto in app ed export, salvata come checklist nel piano (una per piano, aggiornabile conservando le spunte); implementato localmente.
+
+- [Ridurre il peso di icon-512.png](.wayfinder/issues/WF-041-peso-icon-512.md): PNG reale da 52 KB; [WF-019](.wayfinder/issues/WF-019-pwa-installabile.md) implementato, resta da verificare l'installazione su dispositivo.
+
+- [Database alimentare per macro e micronutrienti](.wayfinder/issues/WF-046-database-alimentare-ricerca.md): ricerca chiusa, nessuna adozione; BDA (IEO) la più adatta ma uso commerciale solo con autorizzazione scritta, USDA CC0, Open Food Facts ODbL; da verificare importo BDA e CREA ([documento](docs/research/database-alimentare.md)).
 
 - [Tracking per data reale](.wayfinder/issues/WF-014-date-tracking.md): spunte, acqua e olio separati per data italiana, in locale e sul server.
 

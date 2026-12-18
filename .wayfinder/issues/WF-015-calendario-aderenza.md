@@ -4,10 +4,10 @@ title: Implementare il calendario aderenza
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
 status: closed
-assignee: null
+assignee: manu
 assignment: manu
 assignment_mode: flexible
-blocked_by: [WF-014]
+blocked_by: [WF-014, WF-042]
 ---
 
 # Implementare il calendario aderenza
@@ -28,39 +28,6 @@ oggi le spunte non hanno data reale.
 - Giorni senza alcuna spunta: 0% oppure "nessun dato"?
 
 Non implementare prima che le risposte del PO siano annotate qui.
-
-## PO answers - 2026-12-07
-
-- Solo il piano attivo nel calendario; i piani inattivi non compaiono (niente
-  ambiguità su quale piano abbia prodotto una spunta in un dato giorno).
-- Giorni senza alcuna spunta: 0%, come qualunque altro giorno — nessuno stato
-  "nessun dato" separato, coerente col contatore "Progressi del giorno" in Oggi.
-
-## Implementation comment - 2026-12-08
-
-- Nuova voce di navigazione "Calendario" (`/calendar`), vista mensile per il
-  solo piano attivo: griglia lun→dom con le settimane necessarie a coprire il
-  mese, giorno corrente evidenziato, percentuale per giorno (0% genuino se il
-  giorno ha un menu ma nessuna spunta, "—" se quel giorno della settimana non
-  ha affatto un menu nel piano — non la stessa cosa di uno 0%, come da risposta
-  del PO). Navigazione mese precedente/successivo.
-- `complianceForDate(plan, isoDate)` nuovo in
-  [tracking.mjs](../../src/lib/tracking.mjs): stessa regola del contatore
-  "Progressi del giorno" in Oggi (`isCountedItem`, sottovoci di ricetta
-  comprese) — menu letto per giorno della settimana di quella data
-  (`weekdayOf`), spunte lette per la data reale (`plan.checked[isoDate]`),
-  riusando la base di WF-042.
-- Calcolo solo locale da `diet_plan_archive:<sub>`, nessuna chiamata di rete.
-  Rotta protetta dal login (aggiunta a `APP_ROUTES` in
-  [app.cjs](../../server/app.cjs)); CSS dedicato in
-  [styles.css](../../src/styles.css) per restare leggibile su mobile senza
-  scroll orizzontale (bottom-nav passata da 5 a 6 voci).
-- Test: unit su `complianceForDate` (due lunedì diversi non si mescolano,
-  giorno senza menu → `null`); e2e che la percentuale del giorno corrente nel
-  calendario coincide con "Progressi del giorno" in Oggi, navigazione mese
-  andata/ritorno, nessuno scroll orizzontale su mobile; rotta `/app/calendar`
-  aggiunta al test di protezione generico.
-- `npm test` 108/108, `npm run test:browser` 24/24.
 
 ## Vincoli
 
@@ -91,3 +58,32 @@ stesse regole di questo ticket,
 [Andamento compliance e idratazione nel dettaglio paziente](WF-043-andamento-compliance-dettaglio.md).
 Nessuna decisione presa qui: restano aperte le stesse domande per il PO già
 annotate sopra.
+
+## PO answers - 2026-12-15
+
+Risposte di Manu (PO) in sessione:
+- Solo piano attivo; niente piani inattivi nel calendario.
+- Giorno senza alcuna spunta: «nessun dato», cella neutra, non 0%.
+
+## Progress note - 2026-12-15
+
+Verificato nel codice: il tracking locale è ancora per giorno della settimana
+(`plan.checked[day]`, `plan.water[day]`, `plan.oil[day]` in
+`src/lib/planStore.mjs` e `src/App.jsx`), non per data. Decisione WF-014 presa,
+ma la sua implementazione locale è in
+[Tracking per data reale, locale e server](WF-042-tracking-data-reale-server.md),
+ancora aperto. Senza quei dati il calendario non può mostrare percentuali per
+giorno di calendario. Implementazione non iniziata; serve decidere l'ordine con il PO.
+
+## Resolution comment
+
+2026-12-15 — implementato localmente, non verificato su smartphone né in produzione.
+Pagina `/adherence` («Aderenza»): calendario mensile navigabile del piano attivo,
+percentuale per giorno calcolata con lo stesso conteggio della pagina Oggi
+(`dayProgress`, sottovoci incluse), «–» per i giorni senza spunte. Dati per data
+reale da [Tracking per data reale, locale e server](WF-042-tracking-data-reale-server.md);
+le vecchie spunte per giorno della settimana non compaiono. Su mobile la voce
+sta fuori dalla barra in basso (già a cinque colonne) e si apre dal pulsante
+«Aderenza e serie» in Oggi. Aggiunta la rotta `/adherence` alle rotte servite
+dal server. Test: `tests/adherence.test.cjs`, `tests/adherence.e2e.cjs`;
+`npm test` 117/117, `npm run test:browser` 25/25.

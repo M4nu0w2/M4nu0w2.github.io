@@ -4,7 +4,7 @@ title: Usare la lista della spesa come checklist in app
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
 status: closed
-assignee: null
+assignee: manu
 assignment: manu
 assignment_mode: flexible
 blocked_by: []
@@ -62,32 +62,6 @@ Non implementare prima che le risposte del PO siano annotate qui.
 - Ogni push su `dev` fa deploy automatico: l'ultimo commit di un push che
   contiene codice non deve avere `[skip ci]`.
 
-## Implementation comment - 2026-12-06
-
-- `buildShoppingList` in [dietEngine.mjs](../../src/lib/dietEngine.mjs) manteneva
-  internamente una chiave di raggruppamento (nome+unità) per sommare le
-  quantità, ma la scartava restituendo solo stringhe. Estratta in una funzione
-  privata condivisa `groupShopping`; nuovo `buildShoppingItems(data, days)`
-  restituisce `{key, text}[]` con quella stessa chiave esposta — stabile anche
-  cambiando i giorni scelti (la quantità cambia, l'identità della voce no).
-  `buildShoppingList` resta identica, zero impatto sui suoi test esistenti.
-- Nuovo campo per piano `shopping: { days, checked }`, aggiunto alla whitelist
-  di `saveTracking` in [planStore.mjs](../../src/lib/planStore.mjs). Nessuna
-  chiamata di rete: il campo non è per-giorno, il sync verso il server si
-  salta da solo (richiede un `day`, qui assente).
-- [App.jsx](../../src/App.jsx): il modale "Esporta lista della spesa" ora
-  mostra anche la checklist spuntabile (riuso della classe `.food-row`, stesso
-  stile delle righe pasto), con un pulsante "Svuota spunte" per riusare la
-  lista. Selezione giorni e spunte si salvano a ogni tocco e si ricaricano
-  alla riapertura/ricarica pagina. Copia/condividi/scarica `.txt` invariati.
-- Test: nuovo caso in `tests/shopping-list.test.cjs` (chiave stabile cambiando
-  giorni), nuovo in `tests/plans.test.cjs` (default `shopping: null`,
-  `saveTracking('shopping', …)`); `tests/shopping-export.e2e.cjs` riscritto
-  per la persistenza (prima asseriva il contrario, cioè che il localStorage
-  non cambiasse mai aprendo/usando l'export — ora cambia by design) e per i
-  due gruppi di checkbox distinti (giorni vs voci).
-- Verifiche: `npm test` 103/103, `npm run test:browser` 23/23.
-
 ## Progress note - 2026-11-14
 
 Fatto verificato il 2026-11-14: con la dashboard nutrizionista
@@ -99,3 +73,17 @@ nutrizionista non ha alcuna vista sulla lista della spesa dei propri
 pazienti. Non è una decisione, solo un fatto da tenere presente
 nell'implementazione di questo ticket e di
 [Raggruppare la lista della spesa per reparto](WF-018-spesa-reparti.md).
+
+## Resolution comment
+
+2026-12-15 — implementato localmente, non verificato su smartphone né in produzione.
+Dalla finestra di esportazione, «Apri come checklist» salva la lista in
+`plan.shopping` (campo distinto dalle spunte dei pasti; gli archivi senza il
+campo restano validi; scrittura solo sul piano attivo con `saveShopping`).
+Una lista per piano; una spunta vale per l'intera voce con le alternative; la
+lista è un'istantanea che non cambia col piano finché si usa «Aggiorna lista dal
+piano», anche con altri giorni: le spunte delle voci rimaste uguali restano, le
+nuove partono senza spunta. «Azzera spunte» per riutilizzarla. Aprire o chiudere
+l'esportazione non scrive nulla. Copia, condivisione e `.txt` invariati. Il piano
+sostituito con PDF riparte senza lista. Test: `tests/shopping-departments.test.cjs`,
+`tests/shopping-checklist.e2e.cjs`.

@@ -3,8 +3,8 @@ id: WF-046
 title: Database alimentare per macro e micronutrienti
 parent: WF-MAP-001
 labels: [wayfinder:research]
-status: open
-assignee: null
+status: closed
+assignee: manu
 assignment: null
 assignment_mode: flexible
 blocked_by: []
@@ -46,3 +46,13 @@ generate da Gemini al momento, non lette da un database.
 
 - Integrare un database alimentare nel prodotto.
 - Cambiare il comportamento delle sostituzioni rapide (WF-006, WF-013).
+
+## Resolution comment
+
+2026-12-15 — ricerca completata, nessuna decisione di adozione. Documento:
+[database-alimentare.md](../../docs/research/database-alimentare.md).
+Esito: BDA (IEO) è la fonte italiana più adatta ma richiede autorizzazione
+scritta e importo negoziato per uso commerciale; USDA è CC0 ma statunitense;
+Open Food Facts è ODbL (share-alike) e riguarda prodotti confezionati. Non
+verificate: pagina CREA, importo BDA, numero di nutrienti. Nessuna richiesta
+inviata ai titolari. Raccolta fatta da Claude su richiesta di Manu.

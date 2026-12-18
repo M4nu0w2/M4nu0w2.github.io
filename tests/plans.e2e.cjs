@@ -56,25 +56,6 @@ test('React archive retains tracking; readonly history, activation, deactivation
   await page.getByRole('heading', { name: 'Il menu di oggi' }).waitFor(); assert.equal((await archive()).plans.length, 2); assert.deepEqual(errors, []);
 });
 
-test('calendar shows today\'s compliance matching Oggi\'s progress counter (WF-015)', async t => {
-  const { page, errors } = await setup(t);
-  await page.locator('.food-check').first().check();
-  const progress = await page.locator('.stats-grid .stat-card').first().locator('strong').innerText();
-  const [done, total] = progress.split('/').map(part => parseInt(part, 10));
-  const pct = Math.round(done / total * 100);
-  await page.getByRole('navigation', { name: 'Navigazione principale' }).getByRole('link', { name: 'Calendario' }).click();
-  await page.getByRole('heading', { name: 'Calendario' }).waitFor();
-  const todayCell = page.locator('.calendar-day.today');
-  await todayCell.waitFor();
-  assert.match(await todayCell.innerText(), new RegExp(`${pct}%`));
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  // Month navigation round-trips without losing today's cell.
-  await page.getByRole('button', { name: 'Mese successivo' }).click();
-  await page.getByRole('button', { name: 'Mese precedente' }).click();
-  await todayCell.waitFor();
-  assert.deepEqual(errors, []);
-});
-
 test('the water goal follows the plan when the PDF states one, not a fixed 12 glasses (WF-012)', async t => {
   const { page, archive, errors } = await setup(t);
   await page.getByRole('tab', { name: 'Lunedì' }).click();

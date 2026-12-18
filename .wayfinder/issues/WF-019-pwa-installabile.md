@@ -4,7 +4,7 @@ title: Rendere NutriPro installabile come app
 parent: WF-MAP-001
 labels: [wayfinder:implementation]
 status: open
-assignee: null
+assignee: manu
 assignment: manu
 assignment_mode: flexible
 blocked_by: []
@@ -69,3 +69,16 @@ Risposte reali del PO (Manu/Claudio) alle `Open questions for PO`.
 Conseguenze per l'implementazione: icone 192 px, 512 px e maskable (area
 sicura), PNG reali sotto 100 KB ciascuna; questo copre anche
 [WF-041](WF-041-peso-icon-512.md).
+
+## Progress note - 2026-12-15 (implementato, non verificato su dispositivo)
+
+- Icone PNG reali sotto 100 KB ricavate dall'emblema (provvisorie, come deciso):
+  `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (emblema al 58%, area
+  sicura) e `apple-touch-icon.png` 180 px. Manifest con `id`, `lang` e le tre
+  icone con `purpose`; `start_url` resta `/app/` dietro login; nessun service worker.
+- `index.html`: meta iOS (`apple-mobile-web-app-capable`, titolo, status bar).
+  Il server serve le nuove icone (allowlist in `server/app.cjs`).
+- Test: `tests/pwa.test.cjs` (manifest, content-type, PNG reali, dimensioni dichiarate).
+- **Da fare per chiudere:** installazione reale da Chrome Android e «Aggiungi a Home»
+  su Safari iOS sul dominio vero, login/logout dall'app installata, nessun errore
+  CSP in console, e verifica `manifest-src` e cache icone nel repo JirachiBotOrchestrator.
